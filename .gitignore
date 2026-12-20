@@ -1,0 +1,17 @@
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
+
+# Environment / secrets (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+
+# Node / temporary build folders (if added later)
+node_modules/
+dist/
+.wrangler/

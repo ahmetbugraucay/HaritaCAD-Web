@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HaritaCAD — Yeni Nesil Harita Mühendisliği, Kadastro &amp; 2B CAD</title>
+  <meta name="description" content="Harita mühendisleri ve LİHKAB büroları için modern 2B CAD, EK-2/15/18 kroki düzenleyici, TIN/3B arazi modelleme, güzergâh/kübaj ve API anahtarsız Harita AI. 30 gün ücretsiz deneyin." />
+  <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle surveying grid background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="assets/haritacad-logo-128.png" alt="HaritaCAD Logosu" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">Harita<span class="accent">CAD</span></span>
+          <span class="brand-badge">v7.6.0 BETA</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Ana menü">
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#formatlar">Formatlar</a>
+        <a href="#harita-ai">Harita AI</a>
+        <a href="#planlar">Deneme &amp; Planlar</a>
+        <a href="#indir">İndir</a>
+      </nav>
+
+      <div class="nav-actions" id="navActions">
+        <button class="btn btn-ghost" id="btnLogin" type="button">Giriş Yap</button>
+        <button class="btn btn-primary" id="btnSignup" type="button">30 Gün Ücretsiz Dene</button>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Menüyü aç">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <!-- Topographic contour decorative SVG matching the brand logo -->
+      <svg class="hero-contours" viewBox="0 0 1440 720" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M-120 480C120 380 280 560 540 430C800 300 1020 490 1280 320C1400 240 1500 260 1580 210" stroke="url(#cGrad)" stroke-width="1.5" stroke-opacity="0.32"/>
+        <path d="M-100 540C160 430 340 600 620 470C900 340 1080 520 1320 365C1440 288 1520 300 1600 260" stroke="url(#cGrad)" stroke-width="1.1" stroke-opacity="0.22"/>
+        <path d="M-80 410C180 320 330 490 580 360C830 230 1060 400 1340 230C1450 165 1530 175 1600 140" stroke="url(#cGrad)" stroke-width="1.1" stroke-opacity="0.18"/>
+        <path d="M-120 330C140 250 380 410 640 270C900 130 1120 310 1380 140" stroke="url(#cGrad)" stroke-width="0.9" stroke-opacity="0.14"/>
+        <path d="M-60 610C210 510 410 660 700 530C990 400 1160 570 1480 420" stroke="url(#cGrad)" stroke-width="0.9" stroke-opacity="0.12"/>
+        <defs>
+          <linearGradient id="cGrad" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#2dd4a8" stop-opacity="0.05"/>
+            <stop offset="0.45" stop-color="#2dd4a8" stop-opacity="0.9"/>
+            <stop offset="0.75" stop-color="#8fb2c9" stop-opacity="0.7"/>
+            <stop offset="1" stop-color="#2dd4a8" stop-opacity="0.05"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hud-pill">
+            <span class="pulse-dot"></span>
+            <span class="mono">ERKEN ERİŞİM BETA · KREDİ KARTI GEREKMEZ</span>
+          </div>
+
+          <h1>
+            Türkiye'nin Modern<br />
+            <span class="gradient-text">Harita Mühendisliği</span><br />
+            ve CAD Stüdyosu.
+          </h1>
+
+          <p class="hero-lead">
+            2B CAD çizimden resmi <strong>LİHKAB EK-2 / EK-15 / EK-18</strong> interaktif krokilere,
+            <strong>TIN / 3B arazi</strong> modellemeden güzergâh/kübaj ve <strong>API anahtarsız Harita AI</strong>
+            asistanına kadar her şey tek, hızlı masaüstü uygulamasında.
+          </p>
+
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" id="btnHeroTrial" type="button">
+              <span>30 Gün Ücretsiz Başla</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <a href="#indir" class="btn btn-outline btn-lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>v7.6.0 İndir</span>
+            </a>
+          </div>
+
+          <div class="hero-meta mono">
+            <span>Windows 10/11 (.exe)</span>
+            <span class="sep">·</span>
+            <span>macOS Apple Silicon (M1+)</span>
+            <span class="sep">·</span>
+            <span>Çevrimdışı CAD Motoru</span>
+          </div>
+        </div>
+
+        <!-- Interactive CAD Canvas Preview Card -->
+        <div class="hero-stage">
+          <div class="cad-window">
+            <div class="cad-titlebar">
+              <div class="cad-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="cad-title mono">HaritaCAD v7.6.0 — 102_5_aplikasyon.hcad</div>
+              <div class="cad-crs mono">TUREF / TM30</div>
+            </div>
+            <div class="cad-toolbar mono">
+              <span class="tool-chip active">PARSEL</span>
+              <span class="tool-chip">İZO-1m</span>
+              <span class="tool-chip">YAZI+B</span>
+              <span class="tool-chip">EK-2</span>
+              <span class="tool-chip">OSNAP</span>
+            </div>
+            <div class="cad-canvas-wrap">
+              <canvas id="cadCanvas" width="600" height="390"></canvas>
+              <div class="cad-crosshair-note mono">Fareyi hareket ettirin · Canlı koordinat önizlemesi</div>
+            </div>
+            <div class="cad-statusbar mono">
+              <span id="hudCoords">X: 482 145.62  Y: 4 418 930.18  Z: 114.40</span>
+              <span class="accent">1:1000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Stats Strip -->
+    <section class="stats-strip">
+      <div class="container stats-grid">
+        <div class="stat-item">
+          <div class="stat-num mono">85</div>
+          <div class="stat-label">Mühendislik Modülü</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num mono">57/57</div>
+          <div class="stat-label">Doğrulanmış Regresyon Testi</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num mono">18+</div>
+          <div class="stat-label">CAD / CBS / Saha Formatı</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num mono">100k+</div>
+          <div class="stat-label">Akıcı İmar Planı Nesnesi</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num mono">30 Gün</div>
+          <div class="stat-label">Ücretsiz Beta Deneme</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features Bento Grid -->
+    <section class="section" id="ozellikler">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">01 · MÜHENDİSLİK PAKETİ</span>
+          <h2>Bir Harita Ofisinin İhtiyaç Duyduğu<br /><span class="accent">Her Araç Tek Çatı Altında</span></h2>
+          <p>Saha ölçümünden büro çizimine, kadastro hesaplarından resmi PDF teslim paketine kadar kesintisiz iş akışı.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            </div>
+            <div class="card-tag mono">v7.6.0 YENİ</div>
+            <h3>NetCAD Tarzı Zengin Yazı &amp; İnteraktif Kroki Düzenleyici</h3>
+            <p>
+              Font, kalın/italik/altı çizili, sol/orta/sağ hizalama, çizgi üstünde okunabilirlik için
+              <strong>arka plan wipeout maskesi</strong> ve çerçeve kutusu. Yazıya çift tıklayıp anında düzenleyin;
+              <strong>EK-2 / EK-15 / EK-18</strong> A4 önizlemesine sürükle-bırak not, ok ve PNG kaşe/logo ekleyin.
+            </p>
+            <div class="card-pills mono">
+              <span>EK-2</span><span>EK-15</span><span>EK-18</span><span>DXF / MTEXT</span><span>JSON Şablon</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg>
+            </div>
+            <h3>3B TIN Arazi &amp; Kübaj</h3>
+            <p>
+              Constrained Delaunay TIN, kırık çizgi koruma, otomatik izohips, D8 hidroloji,
+              görünürlük (Viewshed), platform/şev tasarımı ve iki yüzey arası analitik Kazı/Dolgu kübajı.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            </div>
+            <h3>Kadastro, İmar &amp; LİHKAB</h3>
+            <p>
+              Gauss alanı ve tecviz kontrolü, sabit açılı ifraz, tevhit, hisse/DOP cetveli,
+              yola terk/ihdas, TAKS-KAKS çekme mesafesi, tecavüz analizi ve toplu Excel (<code>.xlsx</code>) icmali.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17c3-5 6-5 9 0s6 5 9 0"/><circle cx="6" cy="9" r="2"/><circle cx="18" cy="9" r="2"/></svg>
+            </div>
+            <h3>Yol, Kurp &amp; Altyapı</h3>
+            <p>
+              Klotoid &amp; yatay/düşey güzergâh, dever (superelevasyon), şablon enkesit,
+              Simpson prizmatoidal kübaj, Brükner diyagramı ve Manning kanal/boru hidroliği.
+            </p>
+          </article>
+
+          <article class="bento-card bento-wide">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/></svg>
+            </div>
+            <h3>Jeodezik Ağ, Dönüşüm &amp; Saha Cihazları</h3>
+            <p>
+              Temel ödevler, ön/geri kesişim (Pothenot), Bowditch poligon, 2B Gauss–Markov EKK ağ dengeleme
+              (hata elipsleri), 7 parametreli Bursa–Wolf datum dönüşümü, TM/UTM ölçek faktörü,
+              trigonometrik nivelman ve <code>pyproj</code>/PROJ doğrulamalı EPSG dönüşümleri.
+            </p>
+            <div class="card-pills mono">
+              <span>UREF/TM</span><span>ED50 ↔ ITRF</span><span>GSI-16</span><span>SDR33</span><span>NMEA RTK</span>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>100k+ Performans Motoru</h3>
+            <p>
+              NumPy vektörel mekânsal indeks, offscreen önbellek ve akıllı LOD çizim motoruyla
+              devasa imar planlarında milisaniyelik kaydırma, yakınlaştırma ve OSNAP.
+            </p>
+          </article>
+
+          <article class="bento-card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h3>Tek Tık Teslim &amp; PDF Atlas</h3>
+            <p>
+              Pafta bölme indeksli çok sayfalı PDF atlası, Pre-Flight kalite denetim raporu (0–100 skor),
+              interaktif HTML müşteri özeti ve tek ZIP resmi teslim paketi.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Format Compatibility Strip -->
+    <section class="section section-alt" id="formatlar">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">02 · AÇIK BİRLİKTE ÇALIŞABİLİRLİK</span>
+          <h2>Saha, Büro ve CBS Formatlarıyla <span class="accent">Tam Uyum</span></h2>
+          <p>Eski arşivlerinizi kaybetmeden açın, tek pencereden toplu dönüştürün ve saha cihazınıza hazır dışa aktarın.</p>
+        </div>
+        <div class="format-grid mono">
+          <div class="fmt-chip"><b>.HCAD</b><span>Proje</span></div>
+          <div class="fmt-chip"><b>.DXF</b><span>R2010 CAD</span></div>
+          <div class="fmt-chip"><b>.NCZ</b><span>Netcad Okuma</span></div>
+          <div class="fmt-chip"><b>.NCN</b><span>Y X Z Kod</span></div>
+          <div class="fmt-chip"><b>.SHP</b><span>Shapefile</span></div>
+          <div class="fmt-chip"><b>.GPKG</b><span>GeoPackage</span></div>
+          <div class="fmt-chip"><b>.GML</b><span>TUCBS / TKGM</span></div>
+          <div class="fmt-chip"><b>.KML / .KMZ</b><span>Google Earth</span></div>
+          <div class="fmt-chip"><b>.GeoJSON</b><span>Web CBS</span></div>
+          <div class="fmt-chip"><b>.GPX</b><span>GPS İz</span></div>
+          <div class="fmt-chip"><b>.LandXML</b><span>1.2 TIN</span></div>
+          <div class="fmt-chip"><b>.TIF</b><span>GeoTIFF DEM</span></div>
+          <div class="fmt-chip"><b>.GSI</b><span>Leica GSI-16</span></div>
+          <div class="fmt-chip"><b>.SDR</b><span>Sokkia SDR33</span></div>
+          <div class="fmt-chip"><b>.NMEA</b><span>GNSS / RTK</span></div>
+          <div class="fmt-chip"><b>.XLSX</b><span>Formüllü Rapor</span></div>
+          <div class="fmt-chip"><b>.CSV / .TXT</b><span>Özel Profil</span></div>
+          <div class="fmt-chip"><b>.PDF</b><span>Vektör Pafta</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Harita AI Cloud Section -->
+    <section class="section" id="harita-ai">
+      <div class="container ai-grid">
+        <div class="ai-copy">
+          <span class="eyebrow mono">03 · HARİTA AI CLOUD</span>
+          <h2>API Anahtarı Yok.<br /><span class="accent">Giriş Yapın, Hemen Sorun.</span></h2>
+          <p>
+            Artık Gemini veya ChatGPT API anahtarı alıp yapıştırmanıza gerek yok.
+            HaritaCAD hesabınızla giriş yaptığınızda her soru güvenli sunucumuz üzerinden işlenir;
+            <strong>sayısal hesaplar her zaman yerel deterministik motorlarda</strong> yapılır — sıfır halüsinasyon.
+          </p>
+
+          <ul class="check-list">
+            <li>Çizim ve hesap komutları <strong>çevrimdışı</strong> da %100 çalışır.</li>
+            <li>Serbest Türkçe sohbet ve web araştırması <strong>tek tıkla bulut kotanızdan</strong> çalışır.</li>
+            <li>Deneme hesabında <strong>30 gün boyunca 100 AI sorgusu</strong> ücretsiz tanımlanır.</li>
+            <li>API anahtarları sunucuda tutulur; bilgisayarınızda hiçbir gizli anahtar saklanmaz.</li>
+          </ul>
+        </div>
+
+        <div class="ai-demo-card">
+          <div class="ai-demo-head">
+            <div class="ai-title">
+              <span class="pulse-dot"></span>
+              <span>Harita AI Asistanı</span>
+            </div>
+            <span class="quota-badge mono" id="demoQuotaBadge">BETA: 100 / 100 AI Hakkı</span>
+          </div>
+
+          <div class="ai-messages" id="aiMessages">
+            <div class="msg msg-bot">
+              <strong>Harita AI:</strong> Merhaba! Aşağıdaki örneklerden birine tıklayın veya Türkçe bir çizim/hesap komutu deneyin.
+            </div>
+          </div>
+
+          <div class="ai-prompts">
+            <button type="button" class="prompt-chip" data-prompt="birbirine 10 metre uzaklıkta 4 nokta çiz">10 m arayla 4 nokta çiz</button>
+            <button type="button" class="prompt-chip" data-prompt="1 m ara 5 m ana izohips üret">1m/5m izohips üret</button>
+            <button type="button" class="prompt-chip" data-prompt="EK-2 aplikasyon krokisini aç">EK-2 krokisini aç</button>
+          </div>
+
+          <form class="ai-input-row" id="aiDemoForm">
+            <input type="text" id="aiDemoInput" placeholder="Örn: 20x30 dikdörtgen çiz veya parsel alanını hesapla…" />
+            <button type="submit" class="btn btn-primary">Gönder</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trial & Future Pricing Section -->
+    <section class="section section-alt" id="planlar">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">04 · ERKEN ERİŞİM &amp; PLANLAR</span>
+          <h2>Önce <span class="accent">30 Gün Ücretsiz</span> Deneyin,<br />Beğenirseniz Devam Edin</h2>
+          <p>
+            İlk aşamada ödeme almıyoruz; gerçek harita ofislerinin geri bildirimleriyle ürünü son haline getiriyoruz.
+            <strong>iyzico / PayTR</strong> abonelik sistemi beta sonrasında açılacaktır.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card featured">
+            <div class="price-badge mono">ŞİMDİ AÇIK</div>
+            <h3>Erken Erişim Beta</h3>
+            <div class="price-amount">
+              <span class="num">0 ₺</span>
+              <span class="per">/ 30 gün</span>
+            </div>
+            <p class="price-desc">Kredi kartı gerekmez. Hesabınızı oluşturun ve tüm masaüstü özellikleriyle hemen başlayın.</p>
+            <ul class="check-list">
+              <li>85 mühendislik modülünün tamamı</li>
+              <li>Sınırsız çevrimdışı CAD &amp; PDF çıktı</li>
+              <li>EK-2 / EK-15 / EK-18 kroki düzenleyici</li>
+              <li><strong>100 bulut Harita AI</strong> sorgu hakkı</li>
+              <li>Windows &amp; macOS güncellemeleri</li>
+            </ul>
+            <button class="btn btn-primary btn-block" id="btnPlanTrial" type="button">Ücretsiz Denemeyi Başlat</button>
+          </div>
+
+          <div class="price-card">
+            <div class="price-badge muted mono">BETA SONRASI</div>
+            <h3>Bireysel Pro</h3>
+            <div class="price-amount">
+              <span class="num">Yakında</span>
+              <span class="per">iyzico / PayTR</span>
+            </div>
+            <p class="price-desc">Serbest harita mühendisleri ve saha ekipleri için aylık bulut AI kotası dahil paket.</p>
+            <ul class="check-list">
+              <li>Tüm çevrimdışı ve yeni sürümler</li>
+              <li>Aylık yüksek Harita AI Cloud kotası</li>
+              <li>Öncelikli e-posta &amp; Discord destek</li>
+              <li>Otomatik bulut şablon senkronu</li>
+              <li>TL faturalı abonelik</li>
+            </ul>
+            <button class="btn btn-outline btn-block" disabled type="button">Ödeme Sistemi Yakında</button>
+          </div>
+
+          <div class="price-card">
+            <div class="price-badge muted mono">BETA SONRASI</div>
+            <h3>Büro &amp; LİHKAB</h3>
+            <div class="price-amount">
+              <span class="num">Yakında</span>
+              <span class="per">Çoklu Koltuk</span>
+            </div>
+            <p class="price-desc">Harita büroları ve LİHKAB ofisleri için çoklu lisans, ortak kaşe/antet ve kurumsal destek.</p>
+            <ul class="check-list">
+              <li>Çoklu kullanıcı &amp; merkezi yönetim</li>
+              <li>Ortak katman / kroki kaşe şablonları</li>
+              <li>Yüksek ofis AI havuzu</li>
+              <li>Kurumsal faturalama &amp; SLA</li>
+              <li>Özel format &amp; eğitim desteği</li>
+            </ul>
+            <button class="btn btn-outline btn-block" disabled type="button">Ödeme Sistemi Yakında</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Center -->
+    <section class="section" id="indir">
+      <div class="container">
+        <div class="download-box">
+          <div class="dl-head">
+            <img src="assets/haritacad-logo.png" alt="HaritaCAD" class="dl-logo" />
+            <div>
+              <span class="eyebrow mono">05 · MASAÜSTÜ İNDİRME MERKEZİ</span>
+              <h2>HaritaCAD <span class="accent">v7.6.0</span> İndir</h2>
+              <p>Taşınabilir, hızlı kurulum. Tüm CAD/CBS hesap motorları bilgisayarınızda yerel çalışır.</p>
+            </div>
+          </div>
+
+          <div class="dl-grid">
+            <div class="dl-card">
+              <div class="dl-os">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449 9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+                <div>
+                  <strong>Windows 10 / 11 (64-bit)</strong>
+                  <span class="mono">HaritaCAD_v7.6.0.exe · 71.3 MB</span>
+                </div>
+              </div>
+              <a href="https://github.com/ahmetbugraucay/HaritaCAD/releases" target="_blank" rel="noopener" class="btn btn-primary">
+                GitHub Releases'tan İndir
+              </a>
+            </div>
+
+            <div class="dl-card">
+              <div class="dl-os">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.66-.8 1.11-1.91.99-3.03-.96.04-2.11.64-2.79 1.44-.61.7-.115 1.84-1 2.94 1.07.08 2.15-.55 2.8-1.35"/></svg>
+                <div>
+                  <strong>macOS Apple Silicon (M1 / M2 / M3)</strong>
+                  <span class="mono">Kaynak / GitHub · Python 3.11+</span>
+                </div>
+              </div>
+              <a href="https://github.com/ahmetbugraucay/HaritaCAD" target="_blank" rel="noopener" class="btn btn-outline">
+                GitHub Deposuna Git
+              </a>
+            </div>
+          </div>
+
+          <div class="dl-footnote mono">
+            Sürüm etiketi: <span>v7.6.0 (b667317)</span> · 57/57 Regresyon Testi Geçti · Demo/Beta Dağıtım
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/haritacad-logo-128.png" alt="HaritaCAD" width="32" height="32" />
+        <div>
+          <strong>Harita<span class="accent">CAD</span></strong>
+          <p>Modern harita mühendisliği, kadastro ve yapay zekâ destekli 2B CAD platformu.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#formatlar">Formatlar</a>
+        <a href="#harita-ai">Harita AI</a>
+        <a href="#planlar">Deneme</a>
+        <a href="#" id="linkFeedback">Beta Geri Bildirim</a>
+        <a href="#" id="linkKvkk">KVKK</a>
+        <a href="#" id="linkTerms">Kullanım Koşulları</a>
+        <a href="https://github.com/ahmetbugraucay/HaritaCAD" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-copy mono">
+        © 2026 HaritaCAD · Erken Erişim Beta
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth / 30-Day Trial Modal (Supabase-ready, local demo state) -->
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Kapat">×</button>
+      <div class="modal-head">
+        <img src="assets/haritacad-logo-128.png" alt="HaritaCAD" width="44" height="44" />
+        <div>
+          <h3 id="modalTitle">30 Gün Ücretsiz Hesap Oluştur</h3>
+          <p id="modalSub">Kredi kartı gerekmez · 100 Harita AI sorgusu dahil</p>
+        </div>
+      </div>
+
+      <div class="modal-tabs" id="authTabs">
+        <button type="button" class="tab-btn active" data-tab="signup">Kayıt Ol</button>
+        <button type="button" class="tab-btn" data-tab="login">Giriş Yap</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <div class="field" id="nameField">
+          <label for="authName">Ad Soyad / Büro</label>
+          <input type="text" id="authName" placeholder="Örn: Ahmet Yılmaz — Harita Mühendisi" />
+        </div>
+        <div class="field">
+          <label for="authEmail">E-posta</label>
+          <input type="email" id="authEmail" required placeholder="adiniz@haritaofisi.com" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Şifre</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="En az 6 karakter" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmit">30 Gün Ücretsiz Başlat</button>
+        <p class="auth-note mono">
+          * Şu an önizleme (yerel demo) modundadır. <code>supabase/schema.sql</code> ve
+          <code>ai-proxy</code> devreye alındığında gerçek bulut üyeliğine bağlanır.
+        </p>
+      </form>
+
+      <!-- Account Dashboard view shown when logged in -->
+      <div id="accountView" class="account-view" hidden>
+        <div class="acct-card">
+          <div class="acct-row">
+            <span class="muted">Kullanıcı</span>
+            <strong id="acctName">—</strong>
+          </div>
+          <div class="acct-row">
+            <span class="muted">Plan</span>
+            <span class="plan-pill mono">ERKEN ERİŞİM BETA</span>
+          </div>
+          <div class="acct-row">
+            <span class="muted">Kalan Deneme Süresi</span>
+            <strong class="accent mono" id="acctDays">30 gün</strong>
+          </div>
+          <div class="acct-quota">
+            <div class="acct-row">
+              <span class="muted">Harita AI Cloud Kotası</span>
+              <strong class="mono" id="acctQuotaText">100 / 100</strong>
+            </div>
+            <div class="quota-bar"><div class="quota-fill" id="acctQuotaFill" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="acct-actions">
+          <a href="#indir" class="btn btn-primary btn-block" id="acctDownload">HaritaCAD v7.6.0 İndir</a>
+          <button type="button" class="btn btn-outline btn-block" id="btnLogout">Çıkış Yap</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal Modal (KVKK / Kullanım Koşulları) -->
+  <div class="modal-backdrop" id="legalModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+      <button class="modal-close" id="legalClose" type="button" aria-label="Kapat">×</button>
+      <h3 id="legalTitle" style="margin:0 0 12px;">KVKK Aydınlatma Metni</h3>
+      <div id="legalBody" class="legal-body"></div>
+    </div>
+  </div>
+
+  <!-- Beta Feedback Modal -->
+  <div class="modal-backdrop" id="feedbackModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+      <button class="modal-close" id="fbClose" type="button" aria-label="Kapat">×</button>
+      <h3 id="fbTitle" style="margin:0 0 6px;">Beta Geri Bildirim Formu</h3>
+      <p style="margin:0 0 16px;font-size:0.86rem;color:var(--text-muted);">Hata bildirimi, eksik özellik veya önerilerinizi doğrudan geliştirme ekibine iletin.</p>
+      <form id="feedbackForm" class="auth-form">
+        <div class="field">
+          <label for="fbEmail">E-posta (isteğe bağlı)</label>
+          <input type="email" id="fbEmail" placeholder="ornek@haritaofisi.com" />
+        </div>
+        <div class="field">
+          <label for="fbCategory">Konu</label>
+          <select id="fbCategory">
+            <option value="Oneri">Özellik Önerisi</option>
+            <option value="Hata">Hata / Bug Bildirimi</option>
+            <option value="Format">Dosya Formatı (DXF/NCZ/SHP)</option>
+            <option value="Kroki">LİHKAB / Kroki / PDF</option>
+            <option value="AI">Harita AI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fbMessage">Mesajınız</label>
+          <textarea id="fbMessage" rows="4" required placeholder="Karşılaştığınız durumu veya istediğiniz özelliği kısaca yazın…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Geri Bildirim Gönder</button>
+        <p class="auth-note mono" id="fbStatus">* Beta önizlemede kayıtlar tarayıcıda saklanır; Supabase bağlandığında otomatik sunucuya aktarılır.</p>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
