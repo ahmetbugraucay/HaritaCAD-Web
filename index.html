@@ -515,9 +515,8 @@
           <input type="password" id="authPassword" required minlength="6" placeholder="En az 6 karakter" />
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="authSubmit">30 Gün Ücretsiz Başlat</button>
-        <p class="auth-note mono">
-          * Şu an önizleme (yerel demo) modundadır. <code>supabase/schema.sql</code> ve
-          <code>ai-proxy</code> devreye alındığında gerçek bulut üyeliğine bağlanır.
+        <p class="auth-note mono" id="authModeNote">
+          * <code>config.js</code> boşsa yerel demo modunda çalışır; Supabase URL/Anon Key girildiğinde gerçek bulut üyeliğine bağlanır.
         </p>
       </form>
 
@@ -592,6 +591,7 @@
     </div>
   </div>
 
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

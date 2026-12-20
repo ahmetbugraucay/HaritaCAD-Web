@@ -1,10 +1,93 @@
-/* HaritaCAD Web — Interactive CAD Preview, Harita AI Demo & Trial Auth UI */
+/* HaritaCAD Web — Interactive CAD Preview, Supabase Auth/Quota/Feedback & AI Demo */
 (() => {
   "use strict";
 
   const STORAGE_KEY = "haritacad_beta_account_v1";
+  const FEEDBACK_KEY = "haritacad_beta_feedback_v1";
   const TOTAL_TRIAL_DAYS = 30;
   const TOTAL_AI_QUOTA = 100;
+
+  /* ---------------- 0. Cloud Config (Safe Demo Fallback) ---------------- */
+  const CFG = window.HARITACAD_CONFIG || {};
+  const SUPABASE_URL = String(CFG.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const SUPABASE_ANON_KEY = String(CFG.SUPABASE_ANON_KEY || "").trim();
+  const AI_PROXY_URL = String(CFG.AI_PROXY_URL || "").trim().replace(/\/+$/, "") ||
+    (SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/ai-proxy` : "");
+  const CLOUD_ENABLED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+  async function supabaseRequest(path, { method = "GET", body = null, token = "" } = {}) {
+    const headers = {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "apikey": SUPABASE_ANON_KEY,
+    };
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    const res = await fetch(`${SUPABASE_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
+    if (!res.ok) {
+      const msg = data?.error_description || data?.msg || data?.error || data?.message || `HTTP ${res.status}`;
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function daysLeftFromIso(iso) {
+    if (!iso) return TOTAL_TRIAL_DAYS;
+    const ms = new Date(iso).getTime() - Date.now();
+    if (Number.isNaN(ms)) return TOTAL_TRIAL_DAYS;
+    return ms <= 0 ? 0 : Math.ceil(ms / 86400000);
+  }
+
+  async function refreshCloudSubscription(acc) {
+    if (!CLOUD_ENABLED || !acc?.accessToken || !acc?.userId) return acc;
+    try {
+      const rows = await supabaseRequest(
+        `/rest/v1/subscriptions?user_id=eq.${encodeURIComponent(acc.userId)}&select=plan_id,status,trial_ends_at,ai_quota_limit,ai_quota_used`,
+        { token: acc.accessToken },
+      );
+      const row = Array.isArray(rows) ? rows[0] : rows;
+      if (row) {
+        acc.plan = row.plan_id || acc.plan || "beta_trial";
+        acc.status = row.status || "trialing";
+        acc.trialEndsAt = row.trial_ends_at || acc.trialEndsAt || "";
+        acc.quotaLimit = Number(row.ai_quota_limit || TOTAL_AI_QUOTA);
+        acc.quotaRemaining = Math.max(0, acc.quotaLimit - Number(row.ai_quota_used || 0));
+        saveAccount(acc);
+      }
+    } catch (err) {
+      if (err.status === 401 && acc.refreshToken) {
+        await tryRefreshToken(acc);
+      }
+    }
+    return acc;
+  }
+
+  async function tryRefreshToken(acc) {
+    if (!CLOUD_ENABLED || !acc?.refreshToken) return null;
+    try {
+      const data = await supabaseRequest("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        body: { refresh_token: acc.refreshToken },
+      });
+      if (data?.access_token) {
+        acc.accessToken = data.access_token;
+        acc.refreshToken = data.refresh_token || acc.refreshToken;
+        saveAccount(acc);
+        return acc;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
 
   /* ---------------- 1. Mobile Nav ---------------- */
   const navbar = document.getElementById("navbar");
@@ -26,7 +109,6 @@
     let mouse = { x: W * 0.52, y: H * 0.48, inside: false };
     let tick = 0;
 
-    // Sample parcel corners in canvas coords (Ada 102 / Parsel 5)
     const parcel = [
       { name: "K1", x: 170, y: 270, z: 112.80 },
       { name: "K2", x: 385, y: 282, z: 113.45 },
@@ -37,22 +119,14 @@
     function drawFrame() {
       tick += 0.015;
       ctx.clearRect(0, 0, W, H);
-
-      // Background
       ctx.fillStyle = "#071320";
       ctx.fillRect(0, 0, W, H);
 
-      // Engineering grid
       ctx.strokeStyle = "rgba(147, 180, 200, 0.08)";
       ctx.lineWidth = 1;
-      for (let x = 0; x <= W; x += 30) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-      }
-      for (let y = 0; y <= H; y += 30) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      }
+      for (let x = 0; x <= W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y <= H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-      // Karelaj ticks (+)
       ctx.strokeStyle = "rgba(147, 180, 200, 0.25)";
       for (let x = 60; x < W; x += 120) {
         for (let y = 60; y < H; y += 90) {
@@ -63,7 +137,6 @@
         }
       }
 
-      // Animated topographic contours
       for (let i = 0; i < 6; i++) {
         ctx.beginPath();
         const isMajor = i % 3 === 0;
@@ -78,7 +151,6 @@
         ctx.stroke();
       }
 
-      // Neighbor parcels (dashed subtle context)
       ctx.save();
       ctx.setLineDash([5, 5]);
       ctx.strokeStyle = "rgba(147, 180, 200, 0.25)";
@@ -91,7 +163,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Main parcel polygon fill & stroke
       ctx.beginPath();
       parcel.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
       ctx.closePath();
@@ -101,7 +172,6 @@
       ctx.lineWidth = 2.4;
       ctx.stroke();
 
-      // Edge distance labels
       ctx.font = "600 10px 'JetBrains Mono', monospace";
       const edges = ["43.12 m", "33.65 m", "45.48 m", "32.89 m"];
       for (let i = 0; i < parcel.length; i++) {
@@ -117,7 +187,6 @@
         ctx.fillText(edges[i], mx, my - 1);
       }
 
-      // Rich masked parcel label (v7.6.0 showcase!)
       ctx.fillStyle = "rgba(7, 19, 32, 0.92)";
       ctx.fillRect(236, 174, 128, 42);
       ctx.strokeStyle = "rgba(83, 240, 193, 0.7)";
@@ -130,7 +199,6 @@
       ctx.font = "500 10px 'JetBrains Mono', monospace";
       ctx.fillText("1 446.82 m²", 300, 204);
 
-      // Corner markers (OSNAP aesthetic)
       parcel.forEach((p) => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
@@ -146,7 +214,6 @@
         ctx.fillText(`${p.name} (${p.z.toFixed(2)})`, p.x + 9, p.y - 8);
       });
 
-      // North arrow top-right
       ctx.save();
       ctx.translate(W - 42, 46);
       ctx.strokeStyle = "#93b4c8";
@@ -162,7 +229,6 @@
       ctx.fillText("K", 0, -25);
       ctx.restore();
 
-      // Interactive crosshair
       if (mouse.inside) {
         ctx.save();
         ctx.strokeStyle = "rgba(83, 240, 193, 0.35)";
@@ -194,13 +260,14 @@
     requestAnimationFrame(drawFrame);
   }
 
-  /* ---------------- 3. Auth / 30-Day Trial State (Local Demo) ---------------- */
+  /* ---------------- 3. Auth / 30-Day Trial State (Supabase + Demo Fallback) ---------------- */
   const authModal = document.getElementById("authModal");
   const authForm = document.getElementById("authForm");
   const accountView = document.getElementById("accountView");
   const authTabs = document.getElementById("authTabs");
   const nameField = document.getElementById("nameField");
   const authSubmit = document.getElementById("authSubmit");
+  const authModeNote = document.getElementById("authModeNote");
   const modalTitle = document.getElementById("modalTitle");
   const modalSub = document.getElementById("modalSub");
   const navActions = document.getElementById("navActions");
@@ -221,23 +288,37 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(acc));
   }
 
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[m]));
+  }
+
   function syncUI() {
+    if (authModeNote) {
+      authModeNote.innerHTML = CLOUD_ENABLED
+        ? "<span style='color:#53f0c1'>✓ Canlı Supabase Auth bağlantısı etkin.</span>"
+        : "* <code>config.js</code> boş olduğu için yerel demo modunda çalışır; Supabase URL/Anon Key eklendiğinde gerçek bulut üyeliğine bağlanır.";
+    }
+
     const acc = loadAccount();
     if (acc) {
-      const elapsed = Math.floor((Date.now() - acc.createdAt) / 86400000);
-      const daysLeft = Math.max(0, TOTAL_TRIAL_DAYS - elapsed);
-      const remaining = Math.max(0, acc.quotaRemaining ?? TOTAL_AI_QUOTA);
+      const limit = Number(acc.quotaLimit || TOTAL_AI_QUOTA);
+      const remaining = Math.max(0, Number(acc.quotaRemaining ?? limit));
+      const daysLeft = acc.trialEndsAt
+        ? daysLeftFromIso(acc.trialEndsAt)
+        : Math.max(0, TOTAL_TRIAL_DAYS - Math.floor((Date.now() - acc.createdAt) / 86400000));
 
       navActions.innerHTML = `<button class="btn btn-outline" id="btnOpenAcct" type="button">
         <span class="pulse-dot"></span> ${escapeHtml(acc.name || acc.email.split("@")[0])} · <span class="mono accent">${remaining} AI</span>
       </button>`;
       document.getElementById("btnOpenAcct")?.addEventListener("click", () => openModal("account"));
 
-      if (demoQuotaBadge) demoQuotaBadge.textContent = `HESAP: ${remaining} / ${TOTAL_AI_QUOTA} AI Hakkı`;
+      if (demoQuotaBadge) demoQuotaBadge.textContent = `${CLOUD_ENABLED ? "CLOUD" : "DEMO"}: ${remaining} / ${limit} AI`;
       document.getElementById("acctName").textContent = `${acc.name} (${acc.email})`;
       document.getElementById("acctDays").textContent = `${daysLeft} gün`;
-      document.getElementById("acctQuotaText").textContent = `${remaining} / ${TOTAL_AI_QUOTA}`;
-      document.getElementById("acctQuotaFill").style.width = `${Math.round((remaining / TOTAL_AI_QUOTA) * 100)}%`;
+      document.getElementById("acctQuotaText").textContent = `${remaining} / ${limit}`;
+      document.getElementById("acctQuotaFill").style.width = `${Math.round((remaining / Math.max(1, limit)) * 100)}%`;
     } else {
       navActions.innerHTML = `
         <button class="btn btn-ghost" id="btnLogin" type="button">Giriş Yap</button>
@@ -252,10 +333,13 @@
     const acc = loadAccount();
     if (acc || nextMode === "account") {
       modalTitle.textContent = "HaritaCAD Hesabım";
-      modalSub.textContent = "Erken Erişim Beta · Yerel Önizleme";
+      modalSub.textContent = CLOUD_ENABLED ? "Canlı Supabase Bulut Hesabı" : "Erken Erişim Beta · Yerel Önizleme";
       authTabs.hidden = true;
       authForm.hidden = true;
       accountView.hidden = false;
+      if (acc && CLOUD_ENABLED) {
+        refreshCloudSubscription(acc).then(syncUI);
+      }
     } else {
       mode = nextMode === "login" ? "login" : "signup";
       authTabs.hidden = false;
@@ -274,7 +358,6 @@
 
   document.getElementById("modalClose")?.addEventListener("click", closeModal);
   authModal?.addEventListener("click", (e) => { if (e.target === authModal) closeModal(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
   document.getElementById("btnHeroTrial")?.addEventListener("click", () => openModal("signup"));
   document.getElementById("btnPlanTrial")?.addEventListener("click", () => openModal("signup"));
   document.getElementById("acctDownload")?.addEventListener("click", closeModal);
@@ -283,21 +366,70 @@
     btn.addEventListener("click", () => openModal(btn.dataset.tab));
   });
 
-  authForm?.addEventListener("submit", (e) => {
+  authForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
     const name = document.getElementById("authName").value.trim() || email.split("@")[0];
-    if (!email) return;
-    const acc = {
-      name,
-      email,
-      createdAt: Date.now(),
-      plan: "beta_trial",
-      quotaRemaining: TOTAL_AI_QUOTA,
-    };
-    saveAccount(acc);
-    syncUI();
-    openModal("account");
+    if (!email || !password) return;
+
+    if (!CLOUD_ENABLED) {
+      saveAccount({
+        name, email, createdAt: Date.now(), plan: "beta_trial",
+        quotaLimit: TOTAL_AI_QUOTA, quotaRemaining: TOTAL_AI_QUOTA,
+      });
+      syncUI();
+      openModal("account");
+      return;
+    }
+
+    authSubmit.disabled = true;
+    const origText = authSubmit.textContent;
+    authSubmit.textContent = "Bağlanılıyor…";
+    try {
+      let data;
+      if (mode === "signup") {
+        data = await supabaseRequest("/auth/v1/signup", {
+          method: "POST",
+          body: { email, password, data: { full_name: name } },
+        });
+      } else {
+        data = await supabaseRequest("/auth/v1/token?grant_type=password", {
+          method: "POST",
+          body: { email, password },
+        });
+      }
+      const user = data.user || data;
+      const session = data.session || data;
+      if (!session?.access_token) {
+        if (authModeNote) {
+          authModeNote.innerHTML = "<span style='color:#53f0c1'>✓ Kayıt alındı! E-postanızı doğruladıktan sonra Giriş Yap'ı kullanın.</span>";
+        }
+        return;
+      }
+      const acc = {
+        userId: user.id || "",
+        name: user.user_metadata?.full_name || name,
+        email: user.email || email,
+        accessToken: session.access_token,
+        refreshToken: session.refresh_token || "",
+        createdAt: Date.now(),
+        plan: "beta_trial",
+        quotaLimit: TOTAL_AI_QUOTA,
+        quotaRemaining: TOTAL_AI_QUOTA,
+      };
+      saveAccount(acc);
+      await refreshCloudSubscription(acc);
+      syncUI();
+      openModal("account");
+    } catch (err) {
+      if (authModeNote) {
+        authModeNote.innerHTML = `<span style='color:#f5c451'>⚠ ${escapeHtml(err.message)}</span>`;
+      }
+    } finally {
+      authSubmit.disabled = false;
+      authSubmit.textContent = origText;
+    }
   });
 
   document.getElementById("btnLogout")?.addEventListener("click", () => {
@@ -306,7 +438,7 @@
     closeModal();
   });
 
-  /* ---------------- 4. Interactive Harita AI Demo Box ---------------- */
+  /* ---------------- 4. Interactive Harita AI Demo / Live Proxy ---------------- */
   const aiMessages = document.getElementById("aiMessages");
   const aiDemoForm = document.getElementById("aiDemoForm");
   const aiDemoInput = document.getElementById("aiDemoInput");
@@ -330,13 +462,7 @@
     },
   ];
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[m]));
-  }
-
-  function runDemoAI(query) {
+  async function runDemoAI(query) {
     const q = String(query || "").trim();
     if (!q || !aiMessages) return;
 
@@ -345,26 +471,49 @@
     u.textContent = q;
     aiMessages.appendChild(u);
 
-    const low = q.toLocaleLowerCase("tr");
-    const hit = cannedReplies.find((r) => r.match.some((k) => low.includes(k)));
-    const answer = hit
-      ? hit.text
-      : "Bulut AI Proxy (Gemini) yanıtı önizlemesi: HaritaCAD sunucusu hesabınızın kalan kotasını doğrulayıp bu isteği haritacad_draw JSON komutuna çevirerek tuvalde otomatik çizer.";
-
     const acc = loadAccount();
-    if (acc && acc.quotaRemaining > 0) {
-      acc.quotaRemaining -= 1;
-      saveAccount(acc);
-      syncUI();
+    let answer = "";
+
+    if (CLOUD_ENABLED && AI_PROXY_URL && acc?.accessToken) {
+      try {
+        const resp = await fetch(AI_PROXY_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${acc.accessToken}`,
+          },
+          body: JSON.stringify({ prompt: q, drawing_summary: "Web önizleme", app_version: "web" }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error || `HTTP ${resp.status}`);
+        answer = data.text || "Yanıt alındı.";
+        if (typeof data.remaining_quota === "number") {
+          acc.quotaRemaining = data.remaining_quota;
+          saveAccount(acc);
+          syncUI();
+        }
+      } catch (err) {
+        answer = `Bulut AI uyarısı: ${err.message}`;
+      }
+    } else {
+      const low = q.toLocaleLowerCase("tr");
+      const hit = cannedReplies.find((r) => r.match.some((k) => low.includes(k)));
+      answer = hit
+        ? hit.text
+        : "Bulut AI Proxy (Gemini) yanıtı önizlemesi: HaritaCAD sunucusu hesabınızın kalan kotasını doğrulayıp bu isteği haritacad_draw JSON komutuna çevirerek tuvalde otomatik çizer.";
+      if (acc && acc.quotaRemaining > 0) {
+        acc.quotaRemaining -= 1;
+        saveAccount(acc);
+        syncUI();
+      }
     }
 
-    setTimeout(() => {
-      const b = document.createElement("div");
-      b.className = "msg msg-bot";
-      b.innerHTML = `<strong>Harita AI:</strong> ${escapeHtml(answer)}`;
-      aiMessages.appendChild(b);
-      aiMessages.scrollTop = aiMessages.scrollHeight;
-    }, 260);
+    const b = document.createElement("div");
+    b.className = "msg msg-bot";
+    b.innerHTML = `<strong>Harita AI:</strong> ${escapeHtml(answer)}`;
+    aiMessages.appendChild(b);
+    aiMessages.scrollTop = aiMessages.scrollHeight;
   }
 
   document.querySelectorAll(".prompt-chip").forEach((chip) => {
@@ -428,35 +577,57 @@
 
   document.getElementById("linkFeedback")?.addEventListener("click", (e) => {
     e.preventDefault();
-    if (fbStatus) fbStatus.textContent = "* Beta önizlemede kayıtlar tarayıcıda saklanır; Supabase bağlandığında otomatik sunucuya aktarılır.";
+    if (fbStatus) {
+      fbStatus.textContent = CLOUD_ENABLED
+        ? "✓ Canlı Supabase beta_feedback tablosuna kaydedilir."
+        : "* config.js boşsa kayıtlar tarayıcıda saklanır; Supabase bağlandığında sunucuya aktarılır.";
+    }
     feedbackModal.hidden = false;
   });
   document.getElementById("fbClose")?.addEventListener("click", () => { feedbackModal.hidden = true; });
   feedbackModal?.addEventListener("click", (e) => { if (e.target === feedbackModal) feedbackModal.hidden = true; });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (authModal) authModal.hidden = true;
       if (legalModal) legalModal.hidden = true;
       if (feedbackModal) feedbackModal.hidden = true;
     }
   });
 
-  feedbackForm?.addEventListener("submit", (e) => {
+  feedbackForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const acc = loadAccount();
     const entry = {
-      email: document.getElementById("fbEmail").value.trim(),
+      email: document.getElementById("fbEmail").value.trim() || acc?.email || null,
       category: document.getElementById("fbCategory").value,
       message: document.getElementById("fbMessage").value.trim(),
-      createdAt: new Date().toISOString(),
+      app_version: "web",
     };
     if (!entry.message) return;
+
+    if (CLOUD_ENABLED) {
+      try {
+        await supabaseRequest("/rest/v1/beta_feedback", {
+          method: "POST",
+          body: { ...entry, user_id: acc?.userId || null },
+          token: acc?.accessToken || "",
+        });
+        feedbackForm.reset();
+        if (fbStatus) fbStatus.innerHTML = "<span style='color:#53f0c1'>✓ Teşekkürler! Geri bildiriminiz Supabase'e kaydedildi.</span>";
+        return;
+      } catch (err) {
+        if (fbStatus) fbStatus.innerHTML = `<span style='color:#f5c451'>⚠ Sunucuya ulaşılamadı (${escapeHtml(err.message)}); yerelde saklandı.</span>`;
+      }
+    }
+
     try {
-      const list = JSON.parse(localStorage.getItem("haritacad_beta_feedback_v1") || "[]");
-      list.push(entry);
-      localStorage.setItem("haritacad_beta_feedback_v1", JSON.stringify(list));
-    } catch { /* ignore storage errors */ }
+      const list = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]");
+      list.push({ ...entry, createdAt: new Date().toISOString() });
+      localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list));
+    } catch { /* ignore */ }
     feedbackForm.reset();
-    if (fbStatus) {
-      fbStatus.innerHTML = "<span style='color:#53f0c1'>✓ Teşekkürler! Geri bildiriminiz kaydedildi.</span>";
+    if (fbStatus && !CLOUD_ENABLED) {
+      fbStatus.innerHTML = "<span style='color:#53f0c1'>✓ Teşekkürler! Geri bildiriminiz kaydedildi (yerel demo).</span>";
     }
   });
 
