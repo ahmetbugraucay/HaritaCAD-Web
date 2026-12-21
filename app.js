@@ -3,19 +3,9 @@
   "use strict";
 
   const STORAGE_KEY = "haritacad_beta_account_v1";
-  const THEME_KEY = "haritacad_theme_v1";
   const FEEDBACK_KEY = "haritacad_beta_feedback_v1";
   const TOTAL_TRIAL_DAYS = 30;
   const TOTAL_AI_QUOTA = 100;
-
-  function applyTheme(theme) {
-    const next = theme === "dark" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem(THEME_KEY, next);
-    const tb = document.getElementById("btnThemeToggle");
-    if (tb) tb.textContent = next === "dark" ? "☀️ Kartografik" : "🌙 Gece";
-  }
-  applyTheme(localStorage.getItem(THEME_KEY) || "light");
 
   /* ---------------- 0. Cloud Config (Safe Demo Fallback) ---------------- */
   const CFG = window.HARITACAD_CONFIG || {};
@@ -319,13 +309,9 @@
         ? daysLeftFromIso(acc.trialEndsAt)
         : Math.max(0, TOTAL_TRIAL_DAYS - Math.floor((Date.now() - acc.createdAt) / 86400000));
 
-      const curTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      const tLbl = curTheme === "dark" ? "☀️ Kartografik" : "🌙 Gece";
-      navActions.innerHTML = `<button class="btn btn-ghost" id="btnThemeToggle" type="button">${tLbl}</button>
-        <button class="btn btn-outline" id="btnOpenAcct" type="button">
+      navActions.innerHTML = `<button class="btn btn-outline" id="btnOpenAcct" type="button">
         <span class="pulse-dot"></span> ${escapeHtml(acc.name || acc.email.split("@")[0])} · <span class="mono accent">${remaining} AI</span>
       </button>`;
-      document.getElementById("btnThemeToggle")?.addEventListener("click", () => applyTheme(curTheme === "dark" ? "light" : "dark"));
       document.getElementById("btnOpenAcct")?.addEventListener("click", () => openModal("account"));
 
       if (demoQuotaBadge) demoQuotaBadge.textContent = `${CLOUD_ENABLED ? "CLOUD" : "DEMO"}: ${remaining} / ${limit} AI`;
@@ -334,13 +320,9 @@
       document.getElementById("acctQuotaText").textContent = `${remaining} / ${limit}`;
       document.getElementById("acctQuotaFill").style.width = `${Math.round((remaining / Math.max(1, limit)) * 100)}%`;
     } else {
-      const curTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      const tLbl = curTheme === "dark" ? "☀️ Kartografik" : "🌙 Gece";
       navActions.innerHTML = `
-        <button class="btn btn-ghost" id="btnThemeToggle" type="button">${tLbl}</button>
         <button class="btn btn-ghost" id="btnLogin" type="button">Giriş Yap</button>
         <button class="btn btn-primary" id="btnSignup" type="button">30 Gün Ücretsiz Dene</button>`;
-      document.getElementById("btnThemeToggle")?.addEventListener("click", () => applyTheme(curTheme === "dark" ? "light" : "dark"));
       document.getElementById("btnLogin")?.addEventListener("click", () => openModal("login"));
       document.getElementById("btnSignup")?.addEventListener("click", () => openModal("signup"));
       if (demoQuotaBadge) demoQuotaBadge.textContent = `BETA: ${TOTAL_AI_QUOTA} / ${TOTAL_AI_QUOTA} AI Hakkı`;

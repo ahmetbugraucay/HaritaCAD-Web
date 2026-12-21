@@ -1,56 +1,29 @@
 /* =====================================================================
-   HaritaCAD GIS & Surveying Design System
-   Daylight ("Kartografik Kağıt") & Night ("CAD & Gece Haritası")
+   HaritaCAD Design System — Matched to HaritaCAD.ico
+   Deep Navy-Obsidian + Topographic Steel-Slate + Emerald-Mint Contour
    ===================================================================== */
 
-:root,
-:root[data-theme="light"] {
-  --bg: #F8FAFC;
-  --bg-alt: #F1F5F9;
-  --surface: #FFFFFF;
-  --surface-2: #F1F5F9;
-  --border: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(2, 132, 199, 0.42);
+:root {
+  --bg: #060f1a;
+  --bg-alt: #081524;
+  --surface: #0c1d30;
+  --surface-2: #11263e;
+  --border: rgba(147, 180, 200, 0.16);
+  --border-strong: rgba(45, 212, 168, 0.38);
 
-  --text: #0F172A;
-  --text-muted: #475569;
-  --text-dim: #64748B;
+  --text: #eef6f9;
+  --text-muted: #93b4c8;
+  --text-dim: #628097;
 
-  --accent: #0284C7;
-  --accent-bright: #0369A1;
-  --accent-soft: rgba(2, 132, 199, 0.12);
-  --navy-glow: rgba(2, 132, 199, 0.16);
-  --secondary: #15803D;
-  --nature-moss: #15803D;
-  --nature-water: #0284C7;
-  --nature-soil: #EA580C;
+  --accent: #2dd4a8;
+  --accent-bright: #53f0c1;
+  --accent-soft: rgba(45, 212, 168, 0.12);
+  --navy-glow: rgba(45, 212, 168, 0.22);
 
   --radius: 16px;
   --radius-sm: 10px;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "Consolas", ui-monospace, monospace;
-}
-
-:root[data-theme="dark"] {
-  --bg: #0B1120;
-  --bg-alt: #0F172A;
-  --surface: #1E293B;
-  --surface-2: #253349;
-  --border: rgba(241, 245, 249, 0.12);
-  --border-strong: rgba(56, 189, 248, 0.44);
-
-  --text: #F1F5F9;
-  --text-muted: #CBD5E1;
-  --text-dim: #94A3B8;
-
-  --accent: #38BDF8;
-  --accent-bright: #7DD3FC;
-  --accent-soft: rgba(56, 189, 248, 0.16);
-  --navy-glow: rgba(56, 189, 248, 0.22);
-  --secondary: #FB923C;
-  --nature-moss: #4ADE80;
-  --nature-water: #38BDF8;
-  --nature-soil: #FB923C;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -65,8 +38,8 @@ body {
   font-family: var(--font-sans);
   color: var(--text);
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, var(--navy-glow), transparent 60%),
-    radial-gradient(ellipse 55% 38% at 88% 22%, rgba(21, 128, 61, 0.06), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(45, 212, 168, 0.10), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 25%, rgba(49, 99, 140, 0.16), transparent 60%),
     var(--bg);
   line-height: 1.6;
   overflow-x: hidden;
