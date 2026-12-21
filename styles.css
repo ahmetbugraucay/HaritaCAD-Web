@@ -1,29 +1,29 @@
 /* =====================================================================
-   HaritaCAD Earth & Leather Design System
-   Daylight ("Toprak & Fildişi") & Night ("Deri & Espresso")
-   Nature-mapped parameter accents: moss, water, soil & saddle leather
+   HaritaCAD GIS & Surveying Design System
+   Daylight ("Kartografik Kağıt") & Night ("CAD & Gece Haritası")
    ===================================================================== */
 
 :root,
 :root[data-theme="light"] {
-  --bg: #f6f0e6;
-  --bg-alt: #ede3d5;
-  --surface: #fdfaf5;
-  --surface-2: #f2e8da;
-  --border: rgba(124, 77, 43, 0.22);
-  --border-strong: rgba(124, 77, 43, 0.48);
+  --bg: #F8FAFC;
+  --bg-alt: #F1F5F9;
+  --surface: #FFFFFF;
+  --surface-2: #F1F5F9;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(2, 132, 199, 0.42);
 
-  --text: #261a12;
-  --text-muted: #5c4330;
-  --text-dim: #7f644d;
+  --text: #0F172A;
+  --text-muted: #475569;
+  --text-dim: #64748B;
 
-  --accent: #7c4d2b;
-  --accent-bright: #9c6236;
-  --accent-soft: rgba(124, 77, 43, 0.12);
-  --navy-glow: rgba(124, 77, 43, 0.18);
-  --nature-moss: #4c7250;
-  --nature-water: #367396;
-  --nature-soil: #a85636;
+  --accent: #0284C7;
+  --accent-bright: #0369A1;
+  --accent-soft: rgba(2, 132, 199, 0.12);
+  --navy-glow: rgba(2, 132, 199, 0.16);
+  --secondary: #15803D;
+  --nature-moss: #15803D;
+  --nature-water: #0284C7;
+  --nature-soil: #EA580C;
 
   --radius: 16px;
   --radius-sm: 10px;
@@ -32,24 +32,25 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #150f0b;
-  --bg-alt: #1c140f;
-  --surface: #231912;
-  --surface-2: #2f2118;
-  --border: rgba(201, 139, 88, 0.20);
-  --border-strong: rgba(221, 147, 90, 0.48);
+  --bg: #0B1120;
+  --bg-alt: #0F172A;
+  --surface: #1E293B;
+  --surface-2: #253349;
+  --border: rgba(241, 245, 249, 0.12);
+  --border-strong: rgba(56, 189, 248, 0.44);
 
-  --text: #f4ebe0;
-  --text-muted: #cbb49e;
-  --text-dim: #987e68;
+  --text: #F1F5F9;
+  --text-muted: #CBD5E1;
+  --text-dim: #94A3B8;
 
-  --accent: #c97b42;
-  --accent-bright: #e3a268;
-  --accent-soft: rgba(201, 123, 66, 0.16);
-  --navy-glow: rgba(201, 123, 66, 0.24);
-  --nature-moss: #7ea37a;
-  --nature-water: #5d96b8;
-  --nature-soil: #c9724e;
+  --accent: #38BDF8;
+  --accent-bright: #7DD3FC;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --navy-glow: rgba(56, 189, 248, 0.22);
+  --secondary: #FB923C;
+  --nature-moss: #4ADE80;
+  --nature-water: #38BDF8;
+  --nature-soil: #FB923C;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -64,15 +65,8 @@ body {
   font-family: var(--font-sans);
   color: var(--text);
   background:
-    repeating-linear-gradient(
-      135deg,
-      rgba(124, 77, 43, 0.028) 0px,
-      rgba(124, 77, 43, 0.028) 2px,
-      transparent 2px,
-      transparent 10px
-    ),
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201, 123, 66, 0.14), transparent 60%),
-    radial-gradient(ellipse 60% 40% at 90% 25%, rgba(78, 122, 82, 0.09), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% -10%, var(--navy-glow), transparent 60%),
+    radial-gradient(ellipse 55% 38% at 88% 22%, rgba(21, 128, 61, 0.06), transparent 60%),
     var(--bg);
   line-height: 1.6;
   overflow-x: hidden;

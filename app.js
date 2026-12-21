@@ -13,7 +13,7 @@
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem(THEME_KEY, next);
     const tb = document.getElementById("btnThemeToggle");
-    if (tb) tb.textContent = next === "dark" ? "☀️ Toprak" : "🌙 Deri";
+    if (tb) tb.textContent = next === "dark" ? "☀️ Kartografik" : "🌙 Gece";
   }
   applyTheme(localStorage.getItem(THEME_KEY) || "light");
 
@@ -320,7 +320,7 @@
         : Math.max(0, TOTAL_TRIAL_DAYS - Math.floor((Date.now() - acc.createdAt) / 86400000));
 
       const curTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      const tLbl = curTheme === "dark" ? "☀️ Toprak" : "🌙 Deri";
+      const tLbl = curTheme === "dark" ? "☀️ Kartografik" : "🌙 Gece";
       navActions.innerHTML = `<button class="btn btn-ghost" id="btnThemeToggle" type="button">${tLbl}</button>
         <button class="btn btn-outline" id="btnOpenAcct" type="button">
         <span class="pulse-dot"></span> ${escapeHtml(acc.name || acc.email.split("@")[0])} · <span class="mono accent">${remaining} AI</span>
@@ -335,7 +335,7 @@
       document.getElementById("acctQuotaFill").style.width = `${Math.round((remaining / Math.max(1, limit)) * 100)}%`;
     } else {
       const curTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      const tLbl = curTheme === "dark" ? "☀️ Toprak" : "🌙 Deri";
+      const tLbl = curTheme === "dark" ? "☀️ Kartografik" : "🌙 Gece";
       navActions.innerHTML = `
         <button class="btn btn-ghost" id="btnThemeToggle" type="button">${tLbl}</button>
         <button class="btn btn-ghost" id="btnLogin" type="button">Giriş Yap</button>
