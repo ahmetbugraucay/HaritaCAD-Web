@@ -1,29 +1,55 @@
 /* =====================================================================
-   HaritaCAD Design System — Matched to HaritaCAD.ico
-   Deep Navy-Obsidian + Topographic Steel-Slate + Emerald-Mint Contour
+   HaritaCAD Earth & Leather Design System
+   Daylight ("Toprak & Fildişi") & Night ("Deri & Espresso")
+   Nature-mapped parameter accents: moss, water, soil & saddle leather
    ===================================================================== */
 
-:root {
-  --bg: #060f1a;
-  --bg-alt: #081524;
-  --surface: #0c1d30;
-  --surface-2: #11263e;
-  --border: rgba(147, 180, 200, 0.16);
-  --border-strong: rgba(45, 212, 168, 0.38);
+:root,
+:root[data-theme="light"] {
+  --bg: #f6f0e6;
+  --bg-alt: #ede3d5;
+  --surface: #fdfaf5;
+  --surface-2: #f2e8da;
+  --border: rgba(124, 77, 43, 0.22);
+  --border-strong: rgba(124, 77, 43, 0.48);
 
-  --text: #eef6f9;
-  --text-muted: #93b4c8;
-  --text-dim: #628097;
+  --text: #261a12;
+  --text-muted: #5c4330;
+  --text-dim: #7f644d;
 
-  --accent: #2dd4a8;
-  --accent-bright: #53f0c1;
-  --accent-soft: rgba(45, 212, 168, 0.12);
-  --navy-glow: rgba(45, 212, 168, 0.22);
+  --accent: #7c4d2b;
+  --accent-bright: #9c6236;
+  --accent-soft: rgba(124, 77, 43, 0.12);
+  --navy-glow: rgba(124, 77, 43, 0.18);
+  --nature-moss: #4c7250;
+  --nature-water: #367396;
+  --nature-soil: #a85636;
 
   --radius: 16px;
   --radius-sm: 10px;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "Consolas", ui-monospace, monospace;
+}
+
+:root[data-theme="dark"] {
+  --bg: #150f0b;
+  --bg-alt: #1c140f;
+  --surface: #231912;
+  --surface-2: #2f2118;
+  --border: rgba(201, 139, 88, 0.20);
+  --border-strong: rgba(221, 147, 90, 0.48);
+
+  --text: #f4ebe0;
+  --text-muted: #cbb49e;
+  --text-dim: #987e68;
+
+  --accent: #c97b42;
+  --accent-bright: #e3a268;
+  --accent-soft: rgba(201, 123, 66, 0.16);
+  --navy-glow: rgba(201, 123, 66, 0.24);
+  --nature-moss: #7ea37a;
+  --nature-water: #5d96b8;
+  --nature-soil: #c9724e;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -38,8 +64,15 @@ body {
   font-family: var(--font-sans);
   color: var(--text);
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(45, 212, 168, 0.10), transparent 60%),
-    radial-gradient(ellipse 60% 40% at 90% 25%, rgba(49, 99, 140, 0.16), transparent 60%),
+    repeating-linear-gradient(
+      135deg,
+      rgba(124, 77, 43, 0.028) 0px,
+      rgba(124, 77, 43, 0.028) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201, 123, 66, 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 25%, rgba(78, 122, 82, 0.09), transparent 60%),
     var(--bg);
   line-height: 1.6;
   overflow-x: hidden;
