@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HaritaCAD Online Stüdyo — Tarayıcıda 2B CAD &amp; Harita</title>
+  <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Action Bar -->
+    <header class="topbar">
+      <div class="tb-left">
+        <a href="index.html" class="brand" title="Ana sayfaya dön">
+          <img src="assets/haritacad-logo-128.png" alt="HaritaCAD" width="28" height="28" />
+          <span class="brand-name">Harita<span class="accent">CAD</span></span>
+          <span class="studio-pill mono">ONLINE STÜDYO</span>
+        </a>
+      </div>
+
+      <div class="tb-group">
+        <button class="tb-btn" id="btnNew" title="Yeni boş çizim">Yeni</button>
+        <button class="tb-btn" id="btnSample" title="Örnek parsel projesi yükle">Örnek Parsel</button>
+        <button class="tb-btn" id="btnOpen" title=".hcad / .dxf / .ncn / .csv / .geojson / .kml aç">Aç…</button>
+        <input type="file" id="fileInput" accept=".hcad,.json,.dxf,.ncn,.csv,.txt,.geojson,.kml" hidden />
+
+        <div class="dropdown">
+          <button class="tb-btn" id="btnSaveMenu" title="Dosya olarak dışa aktar">Kaydet ▾</button>
+          <div class="dropdown-menu" id="saveMenu">
+            <button data-fmt="hcad">HaritaCAD Proje (.hcad)</button>
+            <button data-fmt="dxf">AutoCAD DXF (.dxf)</button>
+            <button data-fmt="ncn">Netcad NCN (.ncn)</button>
+            <button data-fmt="csv">Nokta CSV (.csv)</button>
+            <button data-fmt="geojson">GeoJSON (.geojson)</button>
+            <button data-fmt="kml">Google Earth KML (.kml)</button>
+          </div>
+        </div>
+
+        <button class="tb-btn tb-accent" id="btnPrintEk2" title="A4 EK-2 Aplikasyon Krokisi PDF / Yazdır">EK-2 PDF</button>
+      </div>
+
+      <div class="tb-group">
+        <button class="tb-btn" id="btnUndo" title="Geri Al (Ctrl+Z)">↶</button>
+        <button class="tb-btn" id="btnRedo" title="Yinele (Ctrl+Y)">↷</button>
+        <button class="tb-btn" id="btnFit" title="Tümünü Sığdır">⊡</button>
+        <button class="tb-btn active" id="btnOsnap" title="OSNAP Uç/Orta Yakalama (F3)">OSNAP</button>
+        <button class="tb-btn active" id="btnGrid" title="Grid / Karelaj">GRID</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Tool Palette -->
+      <aside class="tool-rail" aria-label="Çizim araçları">
+        <button class="tool-btn active" data-tool="select" title="Seç (V)">↖<span>Seç</span></button>
+        <button class="tool-btn" data-tool="pan" title="Kaydır (H)">✋<span>Kaydır</span></button>
+        <div class="rail-sep"></div>
+        <button class="tool-btn" data-tool="point" title="Nokta (P)">⌖<span>Nokta</span></button>
+        <button class="tool-btn" data-tool="line" title="Çizgi (L)">╱<span>Çizgi</span></button>
+        <button class="tool-btn" data-tool="polyline" title="Polyline / Parsel (PL)">⬡<span>Parsel</span></button>
+        <button class="tool-btn" data-tool="circle" title="Daire (C)">○<span>Daire</span></button>
+        <button class="tool-btn" data-tool="text" title="Zengin Yazı (T)">T<span>Yazı</span></button>
+        <div class="rail-sep"></div>
+        <button class="tool-btn" data-tool="measure" title="Mesafe & Semt (M)">📏<span>Ölç</span></button>
+        <button class="tool-btn danger" id="btnDeleteSel" title="Seçiliyi Sil (Del)">⌫<span>Sil</span></button>
+      </aside>
+
+      <!-- CAD Canvas -->
+      <main class="canvas-stage" id="canvasStage">
+        <canvas id="studioCanvas"></canvas>
+        <div class="stage-hint mono" id="stageHint">
+          Seçili nesne yok · Kaydırmak için orta tuş / Kaydır · Yakınlaştırmak için fare tekerleği
+        </div>
+      </main>
+
+      <!-- Right Inspector Panel -->
+      <aside class="inspector">
+        <div class="insp-tabs">
+          <button class="itab active" data-tab="tools">Harita Araçları</button>
+          <button class="itab" data-tab="layers">Katmanlar</button>
+          <button class="itab" data-tab="props">Özellikler</button>
+        </div>
+
+        <!-- TAB: Survey Tools -->
+        <section class="itab-panel active" id="tab-tools">
+          <div class="card">
+            <h4>Parsel Gauss Alanı &amp; Tecviz</h4>
+            <div class="row-gap">
+              <label class="mini-lbl">Tapu (m²)</label>
+              <input type="number" id="tapuAreaInput" placeholder="İsteğe bağlı" step="0.01" />
+            </div>
+            <button class="btn-pri btn-sm" id="btnCalcParcel">Seçili Parseli Hesapla</button>
+            <div class="calc-out mono" id="parcelOut">Kapalı bir parsel seçin.</div>
+          </div>
+
+          <div class="card">
+            <h4>Canlı İfraz (N = 2..10 Eşit Alan)</h4>
+            <div class="grid2">
+              <div>
+                <label class="mini-lbl">Parça (N)</label>
+                <input type="number" id="ifrazN" min="2" max="10" value="2" />
+              </div>
+              <div>
+                <label class="mini-lbl">Açı (gon)</label>
+                <input type="number" id="ifrazAngle" min="0" max="399" value="0" />
+              </div>
+            </div>
+            <div class="row-gap" style="margin-top:8px;">
+              <button class="btn-sec btn-sm" id="btnIfrazPreview">Önizle</button>
+              <button class="btn-pri btn-sm" id="btnIfrazApply">Çizime Uygula</button>
+            </div>
+            <div class="calc-out mono" id="ifrazOut">Seçili parseli eşit parçalara böler.</div>
+          </div>
+
+          <div class="card">
+            <h4>Temel Ödevler (Doğrultu / Kutupsal)</h4>
+            <div class="grid2">
+              <div><label class="mini-lbl">X1</label><input type="number" id="gX1" value="100" step="0.1" /></div>
+              <div><label class="mini-lbl">Y1</label><input type="number" id="gY1" value="100" step="0.1" /></div>
+              <div><label class="mini-lbl">X2 / Mesafe</label><input type="number" id="gX2" value="140" step="0.1" /></div>
+              <div><label class="mini-lbl">Y2 / Semt(gon)</label><input type="number" id="gY2" value="130" step="0.1" /></div>
+            </div>
+            <div class="row-gap" style="margin-top:8px;">
+              <button class="btn-sec btn-sm" id="btnInverse">2. Ödev (S/gon)</button>
+              <button class="btn-sec btn-sm" id="btnPolar">1. Ödev (+Nokta)</button>
+            </div>
+            <div class="calc-out mono" id="geodOut">Sonuç burada görünür.</div>
+          </div>
+
+          <div class="card card-muted">
+            <p class="tiny">
+              <strong>Gizlilik:</strong> Tüm dosyalarınız tarayıcınızda %100 yerel işlenir, sunucuya yüklenmez.<br/>
+              Ağır TIN/3B, GeoTIFF, NCZ ve 11 belgeli ZIP paketi için <a href="index.html#indir" class="accent">Masaüstü HaritaCAD.exe</a> kullanın.
+            </p>
+          </div>
+        </section>
+
+        <!-- TAB: Layers -->
+        <section class="itab-panel" id="tab-layers">
+          <div class="row-gap" style="margin-bottom:10px;">
+            <input type="text" id="newLayerName" placeholder="Yeni katman adı…" />
+            <button class="btn-pri btn-sm" id="btnAddLayer">+</button>
+          </div>
+          <div id="layerList" class="layer-list"></div>
+        </section>
+
+        <!-- TAB: Properties -->
+        <section class="itab-panel" id="tab-props">
+          <div id="propsContent" class="props-content">
+            <p class="tiny">Özelliklerini görmek için tuvalden bir nesne seçin.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar mono">
+      <span id="statusMsg">Hazır · Örnek parsel yüklemek için üstten "Örnek Parsel"e tıklayın.</span>
+      <div class="status-right">
+        <span id="statusOsnap">OSNAP: AÇIK</span>
+        <span id="statusCoords">X: 0.00  Y: 0.00</span>
+        <span id="statusCount">0 nesne</span>
+        <span id="statusZoom" class="accent">100%</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- A4 Print Sheet (EK-2 Aplikasyon Krokisi) -->
+  <section id="printEk2" class="print-sheet"></section>
+
+  <script src="studio.js"></script>
+</body>
+</html>
