@@ -20,6 +20,9 @@
     previewParts: null,
     osnap: true,
     showGrid: true,
+    basemap: "none",
+    basemapOriginLon: 32.8597,
+    basemapOriginLat: 39.9334,
     scale: 6.0,
     offsetX: 0,
     offsetY: 0,
@@ -310,11 +313,63 @@
     return bestIdx;
   }
 
+  /* ---------------- Basemap Slippy Tiles (Optional) ---------------- */
+  const tileCache = new Map();
+  const BASEMAP_URLS = {
+    osm: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+    sat: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+    carto: (z, x, y) => `https://a.basemaps.cartocdn.com/light_all/${z}/${x}/${y}.png`,
+  };
+
+  function drawBasemap(w, h) {
+    if (!state.basemap || state.basemap === "none" || !BASEMAP_URLS[state.basemap]) return;
+    const z = Math.max(12, Math.min(18, Math.round(14 + Math.log2(Math.max(state.scale, 0.2)))));
+    const n = Math.pow(2, z);
+    const mPerTile = (156543.03392 * Math.cos((state.basemapOriginLat * Math.PI) / 180) * 256) / n;
+    const tilePx = mPerTile * state.scale;
+    if (tilePx < 40 || tilePx > 1200) return;
+
+    const lonToTileX = (lon) => ((lon + 180) / 360) * n;
+    const latToTileY = (lat) => ((1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2) * n;
+    const baseTx = lonToTileX(state.basemapOriginLon);
+    const baseTy = latToTileY(state.basemapOriginLat);
+
+    const tl = toWorld(0, 0), br = toWorld(w, h);
+    const minTx = Math.floor(baseTx + tl.x / mPerTile);
+    const maxTx = Math.floor(baseTx + br.x / mPerTile);
+    const minTy = Math.floor(baseTy - tl.y / mPerTile);
+    const maxTy = Math.floor(baseTy - br.y / mPerTile);
+
+    ctx.save();
+    ctx.globalAlpha = state.basemap === "sat" ? 0.52 : 0.42;
+    for (let tx = minTx; tx <= maxTx; tx++) {
+      for (let ty = minTy; ty <= maxTy; ty++) {
+        const key = `${state.basemap}:${z}:${tx}:${ty}`;
+        let img = tileCache.get(key);
+        if (!img) {
+          img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => render();
+          img.src = BASEMAP_URLS[state.basemap](z, ((tx % n) + n) % n, Math.max(0, Math.min(n - 1, ty)));
+          tileCache.set(key, img);
+        }
+        if (img.complete && img.naturalWidth > 0) {
+          const wx = (tx - baseTx) * mPerTile;
+          const wy = (baseTy - ty) * mPerTile;
+          const sp = toScreen(wx, wy);
+          ctx.drawImage(img, sp.x, sp.y, tilePx + 1, tilePx + 1);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
   /* ---------------- Rendering ---------------- */
   function render() {
     const { w, h } = viewSize();
     ctx.fillStyle = "#071320";
     ctx.fillRect(0, 0, w, h);
+    drawBasemap(w, h);
 
     if (state.showGrid) {
       const targetPx = 70;
@@ -911,37 +966,222 @@
     return added;
   }
 
-  /* ---------------- Official A4 EK-2 Print / PDF ---------------- */
-  document.getElementById("btnPrintEk2").addEventListener("click", () => {
+  /* ---------------- Official A4 EK-2 / EK-15 / EK-18 Print / PDF ---------------- */
+  function printOfficialForm(formCode) {
     const p = getSelectedClosedParcel();
-    if (!p) { setStatus("EK-2 için önce kapalı bir parsel çizin veya seçin."); return; }
+    if (!p) { setStatus(`${formCode} için önce kapalı bir parsel çizin veya seçin.`); return; }
     const pts = p.points;
     const area = Math.abs(signedArea(pts));
     const perim = polyPerimeter(pts);
+    const tecv = tecvizLimit(area, 1000);
     const xs = pts.map((v) => v[0]), ys = pts.map((v) => v[1]);
     const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
     const pad = Math.max(maxx - minx, maxy - miny) * 0.2 + 2;
     const vb = `${minx - pad} ${-(maxy + pad)} ${(maxx - minx) + 2 * pad} ${(maxy - miny) + 2 * pad}`;
     const polyStr = pts.map((v) => `${v[0]},${-v[1]}`).join(" ");
     const labels = pts.map((v, i) => `<circle cx="${v[0]}" cy="${-v[1]}" r="${pad * 0.04}" fill="#fff" stroke="#dc2626" stroke-width="${pad * 0.015}"/><text x="${v[0] + pad * 0.06}" y="${-v[1] - pad * 0.04}" font-size="${pad * 0.1}" fill="#b91c1c" font-weight="bold">K${i + 1}</text>`).join("");
-    const rows = pts.map((v, i) => {
+
+    let title = "APLİKASYON KROKİSİ";
+    let tableHtml = "";
+    let noteHtml = `<strong>Gauss Alanı:</strong> ${area.toFixed(2)} m² (${(area / 1000).toFixed(4)} da) &nbsp;|&nbsp; <strong>Çevre:</strong> ${perim.toFixed(2)} m &nbsp;|&nbsp; <strong>Tecviz (1:1000):</strong> ±${tecv.toFixed(2)} m²`;
+
+    if (formCode === "EK-2") {
+      const rows = pts.map((v, i) => {
+        const n = pts[(i + 1) % pts.length];
+        return `<tr><td>K${i + 1}</td><td>${v[0].toFixed(3)}</td><td>${v[1].toFixed(3)}</td><td>${Math.hypot(n[0] - v[0], n[1] - v[1]).toFixed(3)}</td></tr>`;
+      }).join("");
+      tableHtml = `<table class="ek2-table"><thead><tr><th>Köşe</th><th>X (m)</th><th>Y (m)</th><th>Sonraki Kenar (m)</th></tr></thead><tbody>${rows}</tbody></table>`;
+    } else if (formCode === "EK-15") {
+      title = "ÖLÇÜ / SINIR TESPİT KROKİSİ";
+      const rows = pts.map((v, i) => {
+        const n = pts[(i + 1) % pts.length];
+        const inv = inverseGon(v[0], v[1], n[0], n[1]);
+        return `<tr><td>S${i + 1}</td><td>K${i + 1} → K${((i + 1) % pts.length) + 1}</td><td>${inv.dist.toFixed(3)}</td><td>${inv.gon.toFixed(4)}</td><td>${(inv.gon * 0.9).toFixed(4)}</td></tr>`;
+      }).join("");
+      tableHtml = `<table class="ek2-table"><thead><tr><th>Kenar</th><th>Bağlantı</th><th>Mesafe (m)</th><th>Semt (gon)</th><th>Semt (°)</th></tr></thead><tbody>${rows}</tbody></table>`;
+    } else {
+      title = "YÜZÖLÇÜMÜ HESAP VE TECVİZ KONTROL RAPORU";
+      const ox = minx, oy = miny;
+      let sumXY = 0, sumYX = 0;
+      const rows = pts.map((v, i) => {
+        const n = pts[(i + 1) % pts.length];
+        const t1 = (v[0] - ox) * (n[1] - oy);
+        const t2 = (v[1] - oy) * (n[0] - ox);
+        sumXY += t1; sumYX += t2;
+        return `<tr><td>K${i + 1}</td><td>${v[0].toFixed(3)}</td><td>${v[1].toFixed(3)}</td><td>${t1.toFixed(2)}</td><td>${t2.toFixed(2)}</td></tr>`;
+      }).join("");
+      tableHtml = `<table class="ek2-table"><thead><tr><th>Köşe</th><th>Xᵢ (m)</th><th>Yᵢ (m)</th><th>Xᵢ·Yᵢ₊₁</th><th>Yᵢ·Xᵢ₊₁</th></tr></thead><tbody>${rows}</tbody></table>`;
+      noteHtml = `<strong>Σ(Xᵢ·Yᵢ₊₁ − Yᵢ·Xᵢ₊₁):</strong> ${Math.abs(sumXY - sumYX).toFixed(3)} m² &nbsp;|&nbsp; ${noteHtml}`;
+    }
+
+    const edgeLabels = formCode === "EK-15" ? pts.map((v, i) => {
       const n = pts[(i + 1) % pts.length];
-      return `<tr><td>K${i + 1}</td><td>${v[0].toFixed(3)}</td><td>${v[1].toFixed(3)}</td><td>${Math.hypot(n[0] - v[0], n[1] - v[1]).toFixed(3)}</td></tr>`;
-    }).join("");
+      const inv = inverseGon(v[0], v[1], n[0], n[1]);
+      return `<text x="${(v[0] + n[0]) * 0.5}" y="${-((v[1] + n[1]) * 0.5)}" font-size="${pad * 0.085}" fill="#0f172a" text-anchor="middle">${inv.dist.toFixed(1)}m (${inv.gon.toFixed(1)}g)</text>`;
+    }).join("") : "";
+
     document.getElementById("printEk2").innerHTML = `
       <div class="ek2-box">
-        <div class="ek2-head"><strong>EK-2</strong><strong style="font-size:16px;">APLİKASYON KROKİSİ</strong><span>${new Date().toLocaleDateString("tr-TR")}</span></div>
+        <div class="ek2-head"><strong>${formCode}</strong><strong style="font-size:15px;">${title}</strong><span>${new Date().toLocaleDateString("tr-TR")}</span></div>
         <div style="text-align:center;margin:14px 0;border:1px solid #94a3b8;padding:10px;">
-          <svg viewBox="${vb}" width="100%" height="290">
+          <svg viewBox="${vb}" width="100%" height="${formCode === "EK-18" ? 210 : 285}">
             <polygon points="${polyStr}" fill="rgba(16,185,129,0.14)" stroke="#047857" stroke-width="${pad * 0.018}"/>
-            ${labels}
+            ${edgeLabels}${labels}
           </svg>
         </div>
-        <table class="ek2-table"><thead><tr><th>Köşe</th><th>X (m)</th><th>Y (m)</th><th>Sonraki Kenar (m)</th></tr></thead><tbody>${rows}</tbody></table>
-        <p style="font-size:12px;margin-top:12px;"><strong>Gauss Alanı:</strong> ${area.toFixed(2)} m² (${(area / 1000).toFixed(4)} da) &nbsp;|&nbsp; <strong>Çevre:</strong> ${perim.toFixed(2)} m &nbsp;|&nbsp; <strong>Tecviz (1:1000):</strong> ±${tecvizLimit(area, 1000).toFixed(2)} m²</p>
+        ${tableHtml}
+        <p style="font-size:11.5px;margin-top:12px;">${noteHtml}</p>
         <div class="ek2-sig"><div><strong>Hazırlayan</strong><br/><br/>________________</div><div><strong>Kontrol Eden</strong><br/><br/>________________</div><div><strong>Onay / Mühür</strong><br/><br/>________________</div></div>
       </div>`;
     window.print();
+  }
+
+  const printMenuWrap = document.getElementById("btnPrintMenu").parentElement;
+  document.getElementById("btnPrintMenu").addEventListener("click", (e) => {
+    e.stopPropagation(); printMenuWrap.classList.toggle("open");
+  });
+  document.addEventListener("click", () => printMenuWrap.classList.remove("open"));
+  document.querySelectorAll("#printMenu button").forEach((b) => {
+    b.addEventListener("click", () => printOfficialForm(b.dataset.form));
+  });
+
+  document.getElementById("basemapSelect").addEventListener("change", (e) => {
+    state.basemap = e.target.value;
+    setStatus(state.basemap === "none" ? "Harita altlığı kapatıldı." : `Altlık etkinleştirildi (${e.target.options[e.target.selectedIndex].text}) — yerel metre koordinatları Ankara merkezine göre gösterilir.`);
+    render();
+  });
+
+  /* ---------------- Harita AI (Local Deterministic + Mevzuat RAG + Cloud Proxy) ---------------- */
+  const STUDIO_MEVZUAT = [
+    { keys: ["dop", "madde 18", "18. madde", "45"], text: "[3194 Sayılı İmar Kanunu — Madde 18] Düzenleme Ortaklık Payı (DOP) düzenleme öncesi yüzölçümünün en fazla %45'i olabilir ve yalnızca umumi/kamu hizmet alanları için kesilir." },
+    { keys: ["3402", "madde 41", "tecviz", "hata duzelt"], text: "[3402 Sayılı Kadastro Kanunu — Madde 41] Ölçü, sınırlandırma ve tersimat hataları kadastro müdürlüğünce düzeltilip tebliğ edilir; 30 gün içinde dava açılmazsa kesinleşir." },
+    { keys: ["taks", "kaks", "emsal", "cekme"], text: "[Planlı Alanlar İmar Yönetmeliği] Genel uygulamada ön bahçe en az 5 m, yan bahçe en az 3 m (4 kata kadar) uygulanır; TAKS taban alanı/parsel alanı, KAKS toplam inşaat/parsel alanı oranıdır." },
+    { keys: ["lihkab", "ek-2", "ek-15", "ek-18"], text: "[5368 / LİHKAB Yönetmeliği] EK-2 aplikasyon, EK-11 sınırlandırma, EK-15 ölçü/semt krokisi ve EK-18 yüzölçümü/tecviz kontrol cetveli resmi belgelerdir." },
+    { keys: ["bohhbuy", "turef", "itrf", "gnss"], text: "[BÖHHBÜY] Ulusal datum TUREF (ITRF96, 2005.00 epok) ve 3° dilimli TM projeksiyonu esas alınır; GNSS/RTK ölçülerinde Fix/PDOP kayıtları tutulmalıdır." },
+  ];
+
+  const aiChat = document.getElementById("studioAiChat");
+  const aiForm = document.getElementById("studioAiForm");
+  const aiInput = document.getElementById("studioAiInput");
+  const aiModePill = document.getElementById("studioAiMode");
+  const CFG = window.HARITACAD_CONFIG || {};
+  const cloudReady = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+  if (aiModePill) aiModePill.textContent = cloudReady ? "BULUT+YEREL" : "YEREL";
+
+  function aiAppend(role, txt) {
+    if (!aiChat) return;
+    const div = document.createElement("div");
+    div.className = `ai-msg ${role}`;
+    div.innerHTML = role === "bot" ? `<b>Harita AI:</b> ${String(txt).replace(/</g, "&lt;")}` : String(txt).replace(/</g, "&lt;");
+    aiChat.appendChild(div);
+    aiChat.scrollTop = aiChat.scrollHeight;
+  }
+
+  function foldTr(s) {
+    return String(s || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u");
+  }
+
+  async function runStudioAI(raw) {
+    const q = String(raw || "").trim();
+    if (!q) return;
+    aiAppend("user", q);
+    const f = foldTr(q);
+
+    // 1. Offline Mevzuat RAG
+    const mevHit = STUDIO_MEVZUAT.find((m) => m.keys.some((k) => f.includes(k)));
+    if (mevHit && (f.includes("nedir") || f.includes("sinir") || f.includes("madde") || f.includes("mevzuat") || f.includes("kanun") || f.includes("3402") || f.includes("bohhbuy") || f.includes("taks") || f.includes("kaks"))) {
+      aiAppend("bot", mevHit.text);
+      return;
+    }
+
+    // 2. Rectangle draw: "45 m x 30 m dikdörtgen çiz"
+    const rectM = f.match(/(\d+(?:[.,]\d+)?)\s*(?:m|metre)?\s*[x×]\s*(\d+(?:[.,]\d+)?)/);
+    if (rectM && (f.includes("dikdortgen") || f.includes("ciz") || f.includes("parsel"))) {
+      const rw = parseFloat(rectM[1].replace(",", "."));
+      const rh = parseFloat(rectM[2].replace(",", "."));
+      recordUndo();
+      ensureLayer("PARSEL", "#2dd4a8");
+      state.entities.push({ type: "polyline", closed: true, layer: "PARSEL", points: [[0, 0], [rw, 0], [rw, rh], [0, rh]] });
+      state.selectedIndex = state.entities.length - 1;
+      refreshLayers(); refreshProps(); fitAll();
+      aiAppend("bot", `✓ ${rw} × ${rh} m dikdörtgen parsel çizildi (Alan = ${(rw * rh).toFixed(2)} m², Ctrl+Z destekli).`);
+      return;
+    }
+
+    // 3. Evenly spaced points: "10 m arayla 4 nokta çiz"
+    if (f.includes("nokta") && (f.includes("ciz") || f.includes("ekle"))) {
+      const nums = (f.match(/\d+(?:[.,]\d+)?/g) || []).map((v) => parseFloat(v.replace(",", ".")));
+      if (nums.length >= 2) {
+        const step = nums[0], count = Math.min(50, Math.max(2, Math.round(nums[1])));
+        recordUndo();
+        ensureLayer("NOKTA", "#38bdf8");
+        for (let i = 0; i < count; i++) {
+          state.entities.push({ type: "point", name: `N${i + 1}`, points: [[i * step, 0]], layer: "NOKTA" });
+        }
+        refreshLayers(); fitAll();
+        aiAppend("bot", `✓ Birbirine ${step} m uzaklıkta ${count} nokta eklendi (Ctrl+Z destekli).`);
+        return;
+      }
+    }
+
+    // 4. Equal-area subdivision: "seçili parseli 3 eşit parçaya böl"
+    if (f.includes("ifraz") || (f.includes("bol") && f.includes("parca"))) {
+      const p = getSelectedClosedParcel();
+      if (!p) { aiAppend("bot", "Önce kapalı bir parsel seçin veya çizin."); return; }
+      const nM = f.match(/\b([2-9]|10)\b/);
+      const n = nM ? parseInt(nM[1], 10) : 2;
+      document.getElementById("ifrazN").value = n;
+      const parts = subdivideEqual(p.points, n, parseFloat(document.getElementById("ifrazAngle").value) || 0);
+      state.previewParts = parts;
+      render();
+      aiAppend("bot", `✓ Seçili parsel ${n} eşit parçaya bölündü (önizlemede).\n` + parts.map((x) => `• ${x.label}: ${x.area.toFixed(2)} m²`).join("\n"));
+      return;
+    }
+
+    // 5. Area calculation
+    if (f.includes("alan") || f.includes("tecviz") || f.includes("cevre")) {
+      const p = getSelectedClosedParcel();
+      if (!p) { aiAppend("bot", "Çizimde kapalı bir parsel bulunamadı."); return; }
+      const area = Math.abs(signedArea(p.points));
+      const perim = polyPerimeter(p.points);
+      aiAppend("bot", `✓ Gauss Alanı: ${area.toFixed(2)} m² (${(area / 1000).toFixed(4)} da) | Çevre: ${perim.toFixed(2)} m | Tecviz (1:1000): ±${tecvizLimit(area, 1000).toFixed(2)} m²`);
+      return;
+    }
+
+    // 6. Print triggers
+    if (f.includes("ek-15") || f.includes("ek15")) { printOfficialForm("EK-15"); aiAppend("bot", "EK-15 Ölçü/Semt Krokisi yazdırma penceresi açıldı."); return; }
+    if (f.includes("ek-18") || f.includes("ek18")) { printOfficialForm("EK-18"); aiAppend("bot", "EK-18 Gauss Hesap Cetveli yazdırma penceresi açıldı."); return; }
+    if (f.includes("ek-2") || f.includes("ek2") || f.includes("kroki")) { printOfficialForm("EK-2"); aiAppend("bot", "EK-2 Aplikasyon Krokisi yazdırma penceresi açıldı."); return; }
+
+    // 7. Cloud AI Proxy fallback (when config.js + logged-in session exist)
+    try {
+      const rawAcc = localStorage.getItem("haritacad_beta_account_v1");
+      const acc = rawAcc ? JSON.parse(rawAcc) : null;
+      const proxyUrl = String(CFG.AI_PROXY_URL || "").trim() || (CFG.SUPABASE_URL ? `${String(CFG.SUPABASE_URL).replace(/\/+$/, "")}/functions/v1/ai-proxy` : "");
+      if (cloudReady && proxyUrl && acc?.accessToken) {
+        const resp = await fetch(proxyUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_ANON_KEY, Authorization: `Bearer ${acc.accessToken}` },
+          body: JSON.stringify({ prompt: q, drawing_summary: `${state.entities.length} nesne`, app_version: "online-studio" }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error || `HTTP ${resp.status}`);
+        aiAppend("bot", data.text || "Bulut yanıtı alındı.");
+        return;
+      }
+    } catch (err) {
+      aiAppend("bot", `Bulut AI hatası: ${err.message}`);
+      return;
+    }
+
+    aiAppend("bot", "Bu komutu yerel kurallarla eşleştiremedim. Örnek: '45 m x 30 m dikdörtgen çiz', 'seçili parseli 3 eşit parçaya böl', 'parsel alanını hesapla' veya 'DOP sınırı nedir'.");
+  }
+
+  document.querySelectorAll(".ai-chip").forEach((c) => c.addEventListener("click", () => runStudioAI(c.dataset.cmd)));
+  aiForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    runStudioAI(aiInput.value);
+    aiInput.value = "";
   });
 
   /* ---------------- Sample Project ---------------- */

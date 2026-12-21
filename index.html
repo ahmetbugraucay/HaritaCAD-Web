@@ -31,6 +31,7 @@
         <a href="#formatlar">Formatlar</a>
         <a href="#harita-ai">Harita AI</a>
         <a href="#planlar">Deneme &amp; Planlar</a>
+        <a href="#haritaci-bul">Haritacı Bul</a>
         <a href="studio.html" style="color:var(--accent-bright);font-weight:700;">Online Stüdyo</a>
         <a href="#indir">İndir</a>
       </nav>
@@ -454,9 +455,42 @@
           </div>
 
           <div class="dl-footnote mono">
-            Sürüm etiketi: <span>v7.6.0 (b667317)</span> · 57/57 Regresyon Testi Geçti · Demo/Beta Dağıtım
+            Sürüm etiketi: <span>v8.2.0</span> · 62/62 Regresyon Testi Geçti · Demo/Beta Dağıtım
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Haritacı Bul (Beta Directory) -->
+    <section class="section section-alt" id="haritaci-bul">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">06 · HARİTACI BUL (BETA DİZİN)</span>
+          <h2>İl ve İlçeye Göre <span class="accent">Yetkili Harita Bürosu</span> Bul</h2>
+          <p>Aplikasyon, ifraz, tevhit veya 18. madde hizmeti arayan vatandaşlar için örnek beta dizini.</p>
+        </div>
+
+        <div class="dir-filters">
+          <input type="text" id="dirSearch" placeholder="Büro adı, ilçe veya hizmet ara…" />
+          <select id="dirCity">
+            <option value="">Tüm İller</option>
+            <option value="Ankara">Ankara</option>
+            <option value="İstanbul">İstanbul</option>
+            <option value="İzmir">İzmir</option>
+            <option value="Bursa">Bursa</option>
+            <option value="Antalya">Antalya</option>
+          </select>
+          <select id="dirService">
+            <option value="">Tüm Hizmetler</option>
+            <option value="LİHKAB / Aplikasyon">LİHKAB / Aplikasyon</option>
+            <option value="İfraz / Tevhit">İfraz / Tevhit</option>
+            <option value="İmar / 18. Madde">İmar / 18. Madde</option>
+            <option value="İHA / Halihazır">İHA / Halihazır</option>
+          </select>
+        </div>
+
+        <div class="dir-grid" id="dirGrid"></div>
+        <p class="dir-note mono">* Beta örnek kayıtlardır. Kendi büronuzu ücretsiz eklemek için footer'daki "Beta Geri Bildirim" formunu kullanabilirsiniz.</p>
       </div>
     </section>
   </main>

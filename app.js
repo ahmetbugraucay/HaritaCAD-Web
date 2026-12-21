@@ -631,5 +631,52 @@
     }
   });
 
+  /* ---------------- 6. Haritacı Bul (Beta Directory) ---------------- */
+  const DIR_OFFICES = [
+    { name: "Çankaya Harita & LİHKAB (Örnek)", city: "Ankara", district: "Çankaya", services: ["LİHKAB / Aplikasyon", "İfraz / Tevhit"], note: "EK-2, EK-15, EK-18 ve aplikasyon işlemleri." },
+    { name: "Boğaziçi Jeodezi Bürosu (Örnek)", city: "İstanbul", district: "Kadıköy", services: ["İmar / 18. Madde", "İfraz / Tevhit"], note: "Kentsel dönüşüm, plankote ve parselasyon." },
+    { name: "Ege Fotogrametri & İHA (Örnek)", city: "İzmir", district: "Bornova", services: ["İHA / Halihazır", "LİHKAB / Aplikasyon"], note: "Ortofoto, DSM, kübaj ve halihazır harita." },
+    { name: "Uludağ Kadastro Mühendislik (Örnek)", city: "Bursa", district: "Nilüfer", services: ["LİHKAB / Aplikasyon", "İmar / 18. Madde"], note: "Yola terk, ihdas ve yapı aplikasyon." },
+    { name: "Akdeniz Planlama & Harita (Örnek)", city: "Antalya", district: "Muratpaşa", services: ["İfraz / Tevhit", "İHA / Halihazır"], note: "Saha RTK ölçümü ve arazi düzenlemesi." },
+    { name: "Marmara Altyapı & GIS (Örnek)", city: "İstanbul", district: "Üsküdar", services: ["İHA / Halihazır", "İmar / 18. Madde"], note: "Güzergâh, boru profili ve CBS entegrasyonu." },
+  ];
+
+  const dirGrid = document.getElementById("dirGrid");
+  const dirSearch = document.getElementById("dirSearch");
+  const dirCity = document.getElementById("dirCity");
+  const dirService = document.getElementById("dirService");
+
+  function renderDirectory() {
+    if (!dirGrid) return;
+    const q = (dirSearch?.value || "").trim().toLocaleLowerCase("tr");
+    const c = dirCity?.value || "";
+    const s = dirService?.value || "";
+    const list = DIR_OFFICES.filter((o) => {
+      if (c && o.city !== c) return false;
+      if (s && !o.services.includes(s)) return false;
+      if (q) {
+        const hay = `${o.name} ${o.city} ${o.district} ${o.note} ${o.services.join(" ")}`.toLocaleLowerCase("tr");
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (!list.length) {
+      dirGrid.innerHTML = `<p class="muted" style="grid-column:1/-1;text-align:center;">Aramanızla eşleşen örnek büro bulunamadı.</p>`;
+      return;
+    }
+    dirGrid.innerHTML = list.map((o) => `
+      <article class="dir-card">
+        <div class="dir-meta mono">${escapeHtml(o.city)} / ${escapeHtml(o.district)}</div>
+        <h4>${escapeHtml(o.name)}</h4>
+        <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">${escapeHtml(o.note)}</p>
+        <div class="dir-tags">${o.services.map((sv) => `<span>${escapeHtml(sv)}</span>`).join("")}</div>
+      </article>`).join("");
+  }
+
+  dirSearch?.addEventListener("input", renderDirectory);
+  dirCity?.addEventListener("change", renderDirectory);
+  dirService?.addEventListener("change", renderDirectory);
+  renderDirectory();
+
   syncUI();
 })();

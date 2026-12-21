@@ -40,7 +40,21 @@
           </div>
         </div>
 
-        <button class="tb-btn tb-accent" id="btnPrintEk2" title="A4 EK-2 Aplikasyon Krokisi PDF / Yazdır">EK-2 PDF</button>
+        <div class="dropdown">
+          <button class="tb-btn tb-accent" id="btnPrintMenu" title="A4 Resmi Kroki PDF / Yazdır">EK-2 / 15 / 18 ▾</button>
+          <div class="dropdown-menu" id="printMenu">
+            <button data-form="EK-2">EK-2 — Aplikasyon Krokisi</button>
+            <button data-form="EK-15">EK-15 — Ölçü / Kenar &amp; Semt</button>
+            <button data-form="EK-18">EK-18 — Gauss Hesap Cetveli</button>
+          </div>
+        </div>
+
+        <select id="basemapSelect" class="tb-select" title="Harita Altlığı">
+          <option value="none">Altlık: Kapalı</option>
+          <option value="osm">OpenStreetMap</option>
+          <option value="sat">Uydu (Esri)</option>
+          <option value="carto">Kartografik (Carto)</option>
+        </select>
       </div>
 
       <div class="tb-group">
@@ -79,14 +93,42 @@
 
       <!-- Right Inspector Panel -->
       <aside class="inspector">
-        <div class="insp-tabs">
-          <button class="itab active" data-tab="tools">Harita Araçları</button>
-          <button class="itab" data-tab="layers">Katmanlar</button>
-          <button class="itab" data-tab="props">Özellikler</button>
+        <div class="insp-tabs insp-tabs-4">
+          <button class="itab active" data-tab="ai">Harita AI</button>
+          <button class="itab" data-tab="tools">Araçlar</button>
+          <button class="itab" data-tab="layers">Katman</button>
+          <button class="itab" data-tab="props">Özellik</button>
         </div>
 
+        <!-- TAB: Harita AI (Local + Cloud Proxy) -->
+        <section class="itab-panel active" id="tab-ai">
+          <div class="card ai-card">
+            <div class="ai-head">
+              <h4 style="margin:0;">Harita AI Asistanı</h4>
+              <span class="ai-mode-pill mono" id="studioAiMode">YEREL</span>
+            </div>
+            <div class="ai-chat" id="studioAiChat">
+              <div class="ai-msg bot"><b>Harita AI:</b> Türkçe çizim, hesap veya mevzuat sorusu yazın. Hesaplar yerel motorda yapılır; <code>config.js</code> bağlıysa serbest sorular buluta gider.</div>
+            </div>
+            <div class="ai-chips">
+              <button type="button" class="ai-chip" data-cmd="45 m x 30 m dikdörtgen çiz">45×30 dikdörtgen</button>
+              <button type="button" class="ai-chip" data-cmd="seçili parseli 3 eşit parçaya böl">3 eşit ifraz</button>
+              <button type="button" class="ai-chip" data-cmd="parsel alanını hesapla">Parsel alan</button>
+              <button type="button" class="ai-chip" data-cmd="DOP sınırı nedir">DOP sınırı?</button>
+              <button type="button" class="ai-chip" data-cmd="3402 madde 41">3402/41</button>
+            </div>
+            <form id="studioAiForm" class="row-gap" style="margin-top:6px;">
+              <input type="text" id="studioAiInput" placeholder="Komut veya soru…" />
+              <button type="submit" class="btn-pri" style="flex:0 0 auto;padding:6px 10px;">Gönder</button>
+            </form>
+          </div>
+          <div class="card card-muted">
+            <p class="tiny">Örnek: <i>"10 m arayla 4 nokta çiz"</i>, <i>"TAKS KAKS çekme"</i>, <i>"EK-15 yazdır"</i></p>
+          </div>
+        </section>
+
         <!-- TAB: Survey Tools -->
-        <section class="itab-panel active" id="tab-tools">
+        <section class="itab-panel" id="tab-tools">
           <div class="card">
             <h4>Parsel Gauss Alanı &amp; Tecviz</h4>
             <div class="row-gap">
@@ -172,6 +214,7 @@
   <!-- A4 Print Sheet (EK-2 Aplikasyon Krokisi) -->
   <section id="printEk2" class="print-sheet"></section>
 
+  <script src="config.js"></script>
   <script src="studio.js"></script>
 </body>
 </html>

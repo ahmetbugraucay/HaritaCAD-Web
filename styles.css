@@ -833,6 +833,34 @@ code {
 }
 .acct-actions { display: flex; flex-direction: column; gap: 10px; }
 
+/* ---------------- Haritacı Bul Directory ---------------- */
+.dir-filters {
+  display: grid; grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 12px; margin-bottom: 22px;
+}
+.dir-filters input, .dir-filters select {
+  padding: 11px 13px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-family: var(--font-sans); font-size: 0.92rem;
+}
+.dir-filters input:focus, .dir-filters select:focus { outline: none; border-color: var(--accent); }
+.dir-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.dir-card {
+  padding: 20px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.dir-card:hover { border-color: var(--border-strong); }
+.dir-card h4 { margin: 0; font-size: 1.05rem; }
+.dir-meta { font-size: 0.8rem; color: var(--accent); }
+.dir-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.dir-tags span {
+  font-size: 0.72rem; padding: 3px 8px; border-radius: 999px;
+  background: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--text);
+}
+.dir-note { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: 18px; }
+@media (max-width: 980px) { .dir-filters, .dir-grid { grid-template-columns: 1fr; } }
+
 .modal-wide { width: min(640px, 100%); }
 .legal-body {
   max-height: 60vh;
