@@ -1,6 +1,6 @@
 # HaritaCAD Web & Cloud Platform
 
-HaritaCAD masaüstü yazılımı (`v9.2.0` · **Canlı Çevrimiçi Harita Akışı** · `120` modül) için modern tanıtım, indirme, **30 günlük ücretsiz deneme**, **KVKK / Kullanım Koşulları**, **Beta Geri Bildirim**, kullanıcı kotası, **Online Stüdyo** (`studio.html`) ve **API anahtarsız Harita AI Proxy** altyapısı.
+HaritaCAD masaüstü yazılımı (`v10.0.0` · **127 Python Modülü** · **Canlı Uydu/OSM/Esri Akışı** · **Netcad Referanslar Paneli**) için modern tanıtım, indirme, **30 günlük ücretsiz deneme**, **KVKK / Kullanım Koşulları**, **Beta Geri Bildirim**, kullanıcı kotası, **Online Stüdyo** (`studio.html`) ve **API anahtarsız Harita AI Proxy** altyapısı.
 
 ## Klasör Yapısı
 ```
