@@ -1184,6 +1184,55 @@
     aiInput.value = "";
   });
 
+  /* ---------------- Quick Engineering Calculator (v63.0.0) ---------------- */
+  function initQuickCalc() {
+    const angVal = document.getElementById("qcAngVal");
+    const angUnit = document.getElementById("qcAngUnit");
+    const angOut = document.getElementById("qcAngOut");
+    const areaVal = document.getElementById("qcAreaVal");
+    const areaUnit = document.getElementById("qcAreaUnit");
+    const areaOut = document.getElementById("qcAreaOut");
+    const tecArea = document.getElementById("qcTecArea");
+    const tecOut = document.getElementById("qcTecOut");
+    const curveR = document.getElementById("qcCurveR");
+    const curveD = document.getElementById("qcCurveD");
+    const curveOut = document.getElementById("qcCurveOut");
+    if (!angVal || !angOut) return;
+
+    const updAng = () => {
+      const v = parseFloat(angVal.value) || 0;
+      const isGon = angUnit.value === "gon";
+      const deg = isGon ? v * 0.9 : v;
+      const gon = isGon ? v : v / 0.9;
+      const rad = (deg * Math.PI) / 180;
+      angOut.innerHTML = `deg: <b>${deg.toFixed(4)}°</b><br/>gon: <b>${gon.toFixed(4)}</b> | rad: ${rad.toFixed(5)}`;
+    };
+    const updArea = () => {
+      const v = Math.max(0, parseFloat(areaVal.value) || 0);
+      const m2 = areaUnit.value === "da" ? v * 1000 : areaUnit.value === "ha" ? v * 10000 : v;
+      areaOut.innerHTML = `m²: <b>${m2.toFixed(2)}</b><br/>da: <b>${(m2 / 1000).toFixed(4)}</b> | ha: <b>${(m2 / 10000).toFixed(5)}</b>`;
+    };
+    const updTec = () => {
+      const a = Math.max(0, parseFloat(tecArea.value) || 0);
+      const lim = 0.0004 * 1000 * Math.sqrt(a) + 0.0003 * a;
+      tecOut.innerHTML = `1:1000 Tecviz: <b>±${lim.toFixed(2)} m²</b>`;
+    };
+    const updCurve = () => {
+      const r = Math.max(1, parseFloat(curveR.value) || 1);
+      const dGon = Math.max(0.01, Math.min(199.9, parseFloat(curveD.value) || 0.01));
+      const dRad = (dGon * Math.PI) / 200;
+      const T = r * Math.tan(dRad / 2);
+      const K = r * dRad;
+      curveOut.innerHTML = `Teğet T: <b>${T.toFixed(2)} m</b><br/>Yay K: <b>${K.toFixed(2)} m</b>`;
+    };
+
+    [angVal, angUnit].forEach((el) => el.addEventListener("input", updAng));
+    [areaVal, areaUnit].forEach((el) => el.addEventListener("input", updArea));
+    tecArea.addEventListener("input", updTec);
+    [curveR, curveD].forEach((el) => el.addEventListener("input", updCurve));
+    updAng(); updArea(); updTec(); updCurve();
+  }
+
   /* ---------------- Sample Project ---------------- */
   function loadSampleProject() {
     state.entities = [
@@ -1202,5 +1251,6 @@
 
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
+  initQuickCalc();
   loadSampleProject();
 })();
