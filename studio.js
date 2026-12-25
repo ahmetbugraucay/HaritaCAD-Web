@@ -1226,11 +1226,47 @@
       curveOut.innerHTML = `Teğet T: <b>${T.toFixed(2)} m</b><br/>Yay K: <b>${K.toFixed(2)} m</b>`;
     };
 
+    const imarArea = document.getElementById("qcImarArea");
+    const imarTaks = document.getElementById("qcTaks");
+    const imarKaks = document.getElementById("qcKaks");
+    const imarDop = document.getElementById("qcDopPct");
+    const imarOut = document.getElementById("qcImarOut");
+    const updImar = () => {
+      if (!imarArea || !imarOut) return;
+      const a = Math.max(0, parseFloat(imarArea.value) || 0);
+      const t = Math.max(0, parseFloat(imarTaks.value) || 0);
+      const k = Math.max(0, parseFloat(imarKaks.value) || 0);
+      const dop = Math.max(0, parseFloat(imarDop.value) || 0);
+      const taban = a * t;
+      const insaat = a * k;
+      const kat = taban > 0 ? insaat / taban : 0;
+      const durum = dop <= 45 ? "<b style='color:#34d399'>UYGUN</b>" : "<b style='color:#fb7185'>AŞILDI</b>";
+      imarOut.innerHTML = `Taban: <b>${taban.toFixed(1)} m²</b> | İnşaat: <b>${insaat.toFixed(1)} m²</b> (~${kat.toFixed(1)} kat)<br/>DOP %${dop.toFixed(1)} → ${durum} (Sınır: %45)`;
+    };
+
+    const uavAlt = document.getElementById("qcUavAlt");
+    const uavFoc = document.getElementById("qcUavFoc");
+    const uavSw = document.getElementById("qcUavSw");
+    const uavIw = document.getElementById("qcUavIw");
+    const uavOut = document.getElementById("qcUavOut");
+    const updUav = () => {
+      if (!uavAlt || !uavOut) return;
+      const h = Math.max(1, parseFloat(uavAlt.value) || 100);
+      const f = Math.max(1, parseFloat(uavFoc.value) || 24);
+      const sw = Math.max(1, parseFloat(uavSw.value) || 36);
+      const iw = Math.max(100, parseFloat(uavIw.value) || 6000);
+      const gsdM = (h * (sw / 1000)) / ((f / 1000) * iw);
+      const footW = gsdM * iw;
+      uavOut.innerHTML = `GSD: <b>${(gsdM * 100).toFixed(2)} cm/px</b><br/>Genişlik Ayak İzi: <b>${footW.toFixed(1)} m</b>`;
+    };
+
     [angVal, angUnit].forEach((el) => el.addEventListener("input", updAng));
     [areaVal, areaUnit].forEach((el) => el.addEventListener("input", updArea));
     tecArea.addEventListener("input", updTec);
     [curveR, curveD].forEach((el) => el.addEventListener("input", updCurve));
-    updAng(); updArea(); updTec(); updCurve();
+    [imarArea, imarTaks, imarKaks, imarDop].filter(Boolean).forEach((el) => el.addEventListener("input", updImar));
+    [uavAlt, uavFoc, uavSw, uavIw].filter(Boolean).forEach((el) => el.addEventListener("input", updUav));
+    updAng(); updArea(); updTec(); updCurve(); updImar(); updUav();
   }
 
   /* ---------------- Sample Project ---------------- */
