@@ -1,6 +1,6 @@
 # HaritaCAD Web & Cloud Platform
 
-HaritaCAD masaüstü yazılımı (`v60.0.0` · **177 Python Modülü** · **v11–v60 Kurumsal Mühendislik Kütüphanesi** · **Canlı Uydu/OSM/Esri Akışı** · **Grid F7** · **Netcad Referanslar Paneli**) için modern tanıtım, indirme, **30 günlük ücretsiz deneme**, **KVKK / Kullanım Koşulları**, **Beta Geri Bildirim**, kullanıcı kotası, **Online Stüdyo** (`studio.html`) ve **API anahtarsız Harita AI Proxy** altyapısı.
+HaritaCAD masaüstü yazılımı (`v61.0.0` · **178 Python Modülü** · **5 Sekmeli Mühendislik Hesap Merkezi** · **Canlı Uydu/OSM/Esri Akışı** · **Grid F7** · **Netcad Referanslar Paneli**) için modern tanıtım, indirme, **30 günlük ücretsiz deneme**, **KVKK / Kullanım Koşulları**, **Beta Geri Bildirim**, kullanıcı kotası, **Online Stüdyo** (`studio.html`) ve **API anahtarsız Harita AI Proxy** altyapısı.
 
 ## Klasör Yapısı
 ```
