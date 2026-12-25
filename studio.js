@@ -1267,6 +1267,29 @@
     [imarArea, imarTaks, imarKaks, imarDop].filter(Boolean).forEach((el) => el.addEventListener("input", updImar));
     [uavAlt, uavFoc, uavSw, uavIw].filter(Boolean).forEach((el) => el.addEventListener("input", updUav));
     updAng(); updArea(); updTec(); updCurve(); updImar(); updUav();
+
+    const btnCopy = document.getElementById("btnCopyQuickCalc");
+    const copyMsg = document.getElementById("qcCopyMsg");
+    btnCopy?.addEventListener("click", async () => {
+      const strip = (el) => (el ? el.innerText.replace(/\n+/g, " | ").trim() : "");
+      const txt = [
+        "HaritaCAD Online Stüdyo — Hızlı Hesap Özeti (v65.0.0)",
+        "----------------------------------------------------",
+        `Açı: ${strip(angOut)}`,
+        `Alan: ${strip(areaOut)}`,
+        `Tecviz: ${strip(tecOut)}`,
+        `Yatay Kurp: ${strip(curveOut)}`,
+        `İmar & DOP: ${strip(imarOut)}`,
+        `İHA GSD: ${strip(uavOut)}`,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(txt);
+        if (copyMsg) copyMsg.textContent = "Panoya kopyalandı.";
+        setStatus("Hızlı hesap özeti panoya kopyalandı.");
+      } catch {
+        if (copyMsg) copyMsg.textContent = "Kopyalama izni verilemedi.";
+      }
+    });
   }
 
   /* ---------------- Sample Project ---------------- */

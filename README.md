@@ -1,6 +1,6 @@
 # HaritaCAD Web & Cloud Platform
 
-HaritaCAD masaüstü yazılımı (`v64.0.0` · **178 Python Modülü** · **5 Sekmeli Mühendislik Hesap Merkezi (JSON Ön Ayar / CSV / XLSX / PDF / CAD Tablo)** · **Online Stüdyo Hızlı Hesap & İmar/DOP/GSD** · **Canlı Uydu/OSM/Esri Akışı** · **Grid F7** · **Canlı Referanslar Paneli**) için modern tanıtım, indirme, **30 günlük ücretsiz deneme**, **KVKK / Kullanım Koşulları**, **Beta Geri Bildirim**, kullanıcı kotası, **Online Stüdyo** (`studio.html`) ve **API anahtarsız Harita AI Proxy** altyapısı.
+HaritaCAD masaüstü yazılımı (`v65.0.0` · **178 Python Modülü** · **5 Sekmeli Mühendislik Hesap Merkezi (JSON Ön Ayar / KURP_OZET / CSV / XLSX / PDF / CAD Tablo)** · **Online Stüdyo Hızlı Hesap & TXT Kopyalama** · **Canlı Uydu/OSM/Esri Akışı** · **Grid F7** · **Canlı Referanslar Paneli**) için modern tanıtım, indirme, **30 günlük ücretsiz deneme**, **KVKK / Kullanım Koşulları**, **Beta Geri Bildirim**, kullanıcı kotası, **Online Stüdyo** (`studio.html`) ve **API anahtarsız Harita AI Proxy** altyapısı.
 
 ## Klasör Yapısı
 ```
