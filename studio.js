@@ -1307,11 +1307,43 @@
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "haritacad_hizli_hesap_v66.csv";
+      a.download = "haritacad_hizli_hesap_v67.csv";
       a.click();
       URL.revokeObjectURL(a.href);
       if (copyMsg) copyMsg.textContent = "CSV dosyası indirildi.";
       setStatus("Hızlı hesap CSV dosyası indirildi.");
+    });
+
+    const btnAddUav = document.getElementById("btnAddUavFootprint");
+    btnAddUav?.addEventListener("click", () => {
+      const h = Math.max(1, parseFloat(uavAlt?.value) || 100);
+      const f = Math.max(1, parseFloat(uavFoc?.value) || 24);
+      const sw = Math.max(1, parseFloat(uavSw?.value) || 36);
+      const iw = Math.max(100, parseFloat(uavIw?.value) || 6000);
+      const gsdM = (h * (sw / 1000)) / ((f / 1000) * iw);
+      const fw = gsdM * iw;
+      const fh = fw * 0.667;
+      recordUndo();
+      ensureLayer("IHA_AYAKIZI", "#f59e0b");
+      state.entities.push({
+        type: "polyline",
+        closed: true,
+        layer: "IHA_AYAKIZI",
+        points: [[0, 0], [fw, 0], [fw, fh], [0, fh]],
+      });
+      state.entities.push({
+        type: "text",
+        name: "",
+        text: `IHA AYAK IZI ${fw.toFixed(1)}×${fh.toFixed(1)} m\nGSD ${(gsdM * 100).toFixed(2)} cm/px`,
+        points: [[fw * 0.5, fh * 0.5]],
+        height: Math.max(1.8, fh * 0.05),
+        align: "center",
+        bg_mask: true,
+        box_frame: true,
+        layer: "IHA_AYAKIZI",
+      });
+      refreshLayers(); refreshProps(); fitAll();
+      setStatus(`IHA_AYAKIZI eklendi (${fw.toFixed(1)}×${fh.toFixed(1)} m) — Ctrl+Z ile geri alınabilir.`);
     });
   }
 
