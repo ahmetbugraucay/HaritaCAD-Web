@@ -1290,6 +1290,29 @@
         if (copyMsg) copyMsg.textContent = "Kopyalama izni verilemedi.";
       }
     });
+
+    const btnCsv = document.getElementById("btnCsvQuickCalc");
+    btnCsv?.addEventListener("click", () => {
+      const strip = (el) => (el ? el.innerText.replace(/\n+/g, " | ").replace(/;/g, ",").trim() : "");
+      const rows = [
+        ["Bölüm", "Sonuç"],
+        ["Açı", strip(angOut)],
+        ["Alan", strip(areaOut)],
+        ["1:1000 Tecviz", strip(tecOut)],
+        ["Yatay Kurp (T/K)", strip(curveOut)],
+        ["İmar TAKS/KAKS & DOP", strip(imarOut)],
+        ["İHA Fotogrametri (GSD)", strip(uavOut)],
+      ];
+      const csv = "\uFEFF" + rows.map((r) => r.join(";")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "haritacad_hizli_hesap_v66.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      if (copyMsg) copyMsg.textContent = "CSV dosyası indirildi.";
+      setStatus("Hızlı hesap CSV dosyası indirildi.");
+    });
   }
 
   /* ---------------- Sample Project ---------------- */
