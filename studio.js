@@ -1345,6 +1345,41 @@
       refreshLayers(); refreshProps(); fitAll();
       setStatus(`IHA_AYAKIZI eklendi (${fw.toFixed(1)}×${fh.toFixed(1)} m) — Ctrl+Z ile geri alınabilir.`);
     });
+
+    const btnStampParcel = document.getElementById("btnStampParcel");
+    btnStampParcel?.addEventListener("click", () => {
+      const e = state.entities[state.selectedIndex];
+      if (!e || e.type !== "polyline" || !e.closed || !Array.isArray(e.points) || e.points.length < 3) {
+        setStatus("OZET_TABLO için önce kapalı bir parsel (polyline) seçin.");
+        return;
+      }
+      let area2 = 0, perim = 0, cx = 0, cy = 0;
+      const pts = e.points;
+      for (let i = 0; i < pts.length; i++) {
+        const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+        area2 += p1[0] * p2[1] - p2[0] * p1[1];
+        perim += Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+        cx += p1[0]; cy += p1[1];
+      }
+      const area = Math.abs(area2) * 0.5;
+      cx /= pts.length; cy /= pts.length;
+      const lim = 0.0004 * 1000 * Math.sqrt(area) + 0.0003 * area;
+      recordUndo();
+      ensureLayer("OZET_TABLO", "#38bdf8");
+      state.entities.push({
+        type: "text",
+        name: "",
+        text: `PARSEL OZETI\nAlan: ${area.toFixed(2)} m² (${(area / 1000).toFixed(3)} da)\nÇevre: ${perim.toFixed(2)} m\n1:1000 Tecviz: ±${lim.toFixed(2)} m²`,
+        points: [[cx, cy]],
+        height: 1.8,
+        align: "center",
+        bg_mask: true,
+        box_frame: true,
+        layer: "OZET_TABLO",
+      });
+      refreshLayers(); refreshProps(); render();
+      setStatus(`OZET_TABLO eklendi (${area.toFixed(2)} m²) — Ctrl+Z ile geri alınabilir.`);
+    });
   }
 
   /* ---------------- Sample Project ---------------- */
