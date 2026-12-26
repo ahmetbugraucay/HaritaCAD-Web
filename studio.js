@@ -1397,6 +1397,96 @@
       refreshLayers(); refreshProps(); render();
       setStatus(`${removed} özet nesnesi temizlendi — Ctrl+Z ile geri alınabilir.`);
     });
+
+    const btnOpenOfficialParcel = document.getElementById("btnOpenOfficialParcel");
+    const btnImportParcelBridge = document.getElementById("btnImportParcelBridge");
+    const parcelBridgeFile = document.getElementById("parcelBridgeFile");
+    const parcelBridgeMsg = document.getElementById("parcelBridgeMsg");
+
+    btnOpenOfficialParcel?.addEventListener("click", () => {
+      window.open("https://parselsorgu.tkgm.gov.tr/", "_blank", "noopener,noreferrer");
+      if (parcelBridgeMsg) parcelBridgeMsg.textContent = "Resmî sayfa açıldı. İndirdiğiniz .geojson/.kml dosyasını seçebilirsiniz.";
+      setStatus("Resmî parsel sorgu sayfası yeni sekmede açıldı.");
+    });
+
+    btnImportParcelBridge?.addEventListener("click", () => parcelBridgeFile?.click());
+
+    parcelBridgeFile?.addEventListener("change", async (ev) => {
+      const file = ev.target.files?.[0];
+      ev.target.value = "";
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const ext = file.name.toLowerCase().split(".").pop();
+        const rawRings = [];
+        if (ext === "geojson" || ext === "json") {
+          const data = JSON.parse(text);
+          const feats = Array.isArray(data.features) ? data.features : [data];
+          feats.forEach((f, idx) => {
+            const g = f.geometry || f;
+            const label = (f.properties && (f.properties.parsel || f.properties.name || f.properties.id)) || `Parsel_${idx + 1}`;
+            if (g?.type === "Polygon" && g.coordinates?.[0]?.length >= 3) {
+              rawRings.push({ label, pts: g.coordinates[0].map((c) => [Number(c[0]), Number(c[1])]) });
+            } else if (g?.type === "MultiPolygon" && Array.isArray(g.coordinates)) {
+              g.coordinates.forEach((poly, pi) => {
+                if (poly?.[0]?.length >= 3) rawRings.push({ label: `${label}_${pi + 1}`, pts: poly[0].map((c) => [Number(c[0]), Number(c[1])]) });
+              });
+            }
+          });
+        } else if (ext === "kml") {
+          const doc = new DOMParser().parseFromString(text, "application/xml");
+          const nodes = doc.getElementsByTagName("coordinates");
+          for (let i = 0; i < nodes.length; i++) {
+            const pts = (nodes[i].textContent || "").trim().split(/\s+/).map((tok) => tok.split(",").slice(0, 2).map(Number)).filter((p) => p.length === 2 && !isNaN(p[0]) && !isNaN(p[1]));
+            if (pts.length >= 3) rawRings.push({ label: `KML_Parsel_${i + 1}`, pts });
+          }
+        }
+        if (!rawRings.length) throw new Error("Dosyada kapalı parsel poligonu bulunamadı.");
+
+        const first = rawRings[0].pts;
+        const isWgs = first.every(([x, y]) => x >= -180 && x <= 180 && y >= -90 && y <= 90);
+        let lon0 = 0, lat0 = 0;
+        if (isWgs) {
+          lon0 = first.reduce((s, p) => s + p[0], 0) / first.length;
+          lat0 = first.reduce((s, p) => s + p[1], 0) / first.length;
+        }
+        const cosLat = Math.cos((lat0 * Math.PI) / 180);
+        const toLocal = ([x, y]) => isWgs ? [(x - lon0) * 111320 * cosLat, (y - lat0) * 110540] : [x, y];
+
+        recordUndo();
+        ensureLayer("PARSEL_AKTAR", "#2dd4a8");
+        let totalArea = 0;
+        rawRings.forEach(({ label, pts }) => {
+          const clean = pts.map(toLocal);
+          if (clean.length > 2 && Math.hypot(clean[0][0] - clean[clean.length - 1][0], clean[0][1] - clean[clean.length - 1][1]) < 1e-6) clean.pop();
+          if (clean.length < 3) return;
+          let area2 = 0, perim = 0, cx = 0, cy = 0;
+          for (let i = 0; i < clean.length; i++) {
+            const p1 = clean[i], p2 = clean[(i + 1) % clean.length];
+            area2 += p1[0] * p2[1] - p2[0] * p1[1];
+            perim += Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+            cx += p1[0]; cy += p1[1];
+          }
+          const area = Math.abs(area2) * 0.5;
+          totalArea += area;
+          cx /= clean.length; cy /= clean.length;
+          const lim = 0.0004 * 1000 * Math.sqrt(area) + 0.0003 * area;
+          state.entities.push({ type: "polyline", closed: true, layer: "PARSEL_AKTAR", name: label, points: clean });
+          state.entities.push({
+            type: "text", name: "", layer: "PARSEL_AKTAR", align: "center", bg_mask: true, box_frame: true, height: 1.6,
+            points: [[cx, cy]],
+            text: `${label}\n${area.toFixed(2)} m² (${(area / 1000).toFixed(3)} da)\nÇ:${perim.toFixed(1)}m | ±${lim.toFixed(2)}m²`,
+          });
+        });
+        refreshLayers(); refreshProps(); fitAll();
+        const msg = `${rawRings.length} parsel eklendi (${totalArea.toFixed(2)} m²) — PARSEL_AKTAR`;
+        if (parcelBridgeMsg) parcelBridgeMsg.textContent = msg;
+        setStatus(msg);
+      } catch (err) {
+        if (parcelBridgeMsg) parcelBridgeMsg.textContent = `Hata: ${err.message}`;
+        setStatus(`Parsel aktarma hatası: ${err.message}`);
+      }
+    });
   }
 
   /* ---------------- Sample Project ---------------- */

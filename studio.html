@@ -226,6 +226,16 @@
           </div>
 
           <div class="card">
+            <h4>Güvenli Parsel Sorgu Köprüsü</h4>
+            <div class="row-gap">
+              <button type="button" class="btn-sec btn-sm" id="btnOpenOfficialParcel" style="flex:1;">Resmî Sorgu Aç</button>
+              <button type="button" class="btn-pri btn-sm" id="btnImportParcelBridge" style="flex:1;">.GeoJSON / .KML</button>
+            </div>
+            <input type="file" id="parcelBridgeFile" accept=".geojson,.json,.kml" hidden />
+            <div class="tiny" id="parcelBridgeMsg" style="margin-top:6px;">İzinsiz API/kazıma yoktur; indirdiğiniz dosya %100 yerel işlenir.</div>
+          </div>
+
+          <div class="card">
             <h4>Canlı İfraz (N = 2..10 Eşit Alan)</h4>
             <div class="grid2">
               <div>
