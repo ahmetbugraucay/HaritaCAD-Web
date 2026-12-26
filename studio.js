@@ -1380,6 +1380,23 @@
       refreshLayers(); refreshProps(); render();
       setStatus(`OZET_TABLO eklendi (${area.toFixed(2)} m²) — Ctrl+Z ile geri alınabilir.`);
     });
+
+    const btnClearSummary = document.getElementById("btnClearSummaryLayers");
+    btnClearSummary?.addEventListener("click", () => {
+      const targetLayers = new Set(["OZET_TABLO", "IHA_AYAKIZI"]);
+      const before = state.entities.length;
+      const kept = state.entities.filter((ent) => !targetLayers.has(ent.layer));
+      const removed = before - kept.length;
+      if (removed === 0) {
+        setStatus("Temizlenecek özet katmanı (OZET_TABLO / IHA_AYAKIZI) bulunamadı.");
+        return;
+      }
+      recordUndo();
+      state.entities = kept;
+      state.selectedIndex = -1;
+      refreshLayers(); refreshProps(); render();
+      setStatus(`${removed} özet nesnesi temizlendi — Ctrl+Z ile geri alınabilir.`);
+    });
   }
 
   /* ---------------- Sample Project ---------------- */
