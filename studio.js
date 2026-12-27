@@ -1516,7 +1516,30 @@
       `Nesne: <b>${total}</b> | Katman: <b>${layers}</b> | Nokta: <b>${pts}</b><br/>` +
       `Kapalı Alan: <b>${totalArea.toFixed(1)} m²</b> (${(totalArea / 1000).toFixed(3)} da)<br/>` +
       `Toplam Uzunluk: <b>${totalLen.toFixed(1)} m</b>`;
+    out.dataset.summary = JSON.stringify({ total, layers, pts, totalArea: Number(totalArea.toFixed(2)), totalLen: Number(totalLen.toFixed(2)) });
   }
+
+  document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
+    updateStudioStats();
+    const out = document.getElementById("studioStatsOut");
+    const s = out?.dataset.summary ? JSON.parse(out.dataset.summary) : { total: 0, layers: 0, pts: 0, totalArea: 0, totalLen: 0 };
+    const rows = [
+      ["Metrik", "Değer"],
+      ["Toplam Nesne", s.total],
+      ["Katman Sayısı", s.layers],
+      ["Nokta Sayısı", s.pts],
+      ["Kapalı Parsel Alanı (m²)", s.totalArea],
+      ["Kapalı Parsel Alanı (da)", (s.totalArea / 1000).toFixed(4)],
+      ["Toplam Çizgi Uzunluğu (m)", s.totalLen],
+    ];
+    const csv = "\uFEFF" + rows.map((r) => r.join(";")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "haritacad_cizim_istatistik_v72.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus("Çizim istatistik raporu (CSV) indirildi.");
+  });
 
   /* ---------------- Sample Project ---------------- */
   function loadSampleProject() {
