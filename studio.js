@@ -1535,6 +1535,27 @@
     setStatus(`Seçili parsel NCN indirildi (${e.points.length} köşe).`);
   });
 
+  document.getElementById("btnExportParcelGeoJson")?.addEventListener("click", () => {
+    const e = state.entities[state.selectedIndex];
+    if (!e || e.type !== "polyline" || !Array.isArray(e.points) || e.points.length < 3) {
+      setStatus("GeoJSON indirmek için önce kapalı bir parsel (polyline) seçin.");
+      return;
+    }
+    const name = String(e.name || e.layer || "PARSEL");
+    const ring = e.points.map((p) => [Number(p[0]), Number(p[1])]);
+    ring.push([...ring[0]]);
+    const payload = {
+      type: "FeatureCollection",
+      features: [{ type: "Feature", properties: { parsel: name, layer: e.layer || "PARSEL" }, geometry: { type: "Polygon", coordinates: [ring] } }],
+    };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/geo+json;charset=utf-8;" }));
+    a.download = `${name.replace(/\s+/g, "_").toLowerCase()}_v74.geojson`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Seçili parsel GeoJSON indirildi (${e.points.length} köşe).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
