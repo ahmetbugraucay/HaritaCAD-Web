@@ -1573,6 +1573,27 @@
     setStatus(`Seçili parsel KML indirildi (${e.points.length} köşe).`);
   });
 
+  document.getElementById("btnExportParcelDxf")?.addEventListener("click", () => {
+    const e = state.entities[state.selectedIndex];
+    if (!e || e.type !== "polyline" || !Array.isArray(e.points) || e.points.length < 3) {
+      setStatus("DXF indirmek için önce kapalı bir parsel (polyline) seçin.");
+      return;
+    }
+    const layer = String(e.layer || "PARSEL_AKTAR").replace(/\s+/g, "_");
+    const name = String(e.name || layer).replace(/\s+/g, "_").toLowerCase();
+    const lines = ["0", "SECTION", "2", "ENTITIES", "0", "POLYLINE", "8", layer, "66", "1", "70", "1"];
+    e.points.forEach((p) => {
+      lines.push("0", "VERTEX", "8", layer, "10", Number(p[0]).toFixed(3), "20", Number(p[1]).toFixed(3), "30", "0.0");
+    });
+    lines.push("0", "SEQEND", "0", "ENDSEC", "0", "EOF");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "application/dxf;charset=utf-8;" }));
+    a.download = `${name}_v76.dxf`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Seçili parsel DXF indirildi (${e.points.length} köşe).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
