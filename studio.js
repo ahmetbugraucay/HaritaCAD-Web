@@ -1556,6 +1556,23 @@
     setStatus(`Seçili parsel GeoJSON indirildi (${e.points.length} köşe).`);
   });
 
+  document.getElementById("btnExportParcelKml")?.addEventListener("click", () => {
+    const e = state.entities[state.selectedIndex];
+    if (!e || e.type !== "polyline" || !Array.isArray(e.points) || e.points.length < 3) {
+      setStatus("KML indirmek için önce kapalı bir parsel (polyline) seçin.");
+      return;
+    }
+    const name = String(e.name || e.layer || "PARSEL");
+    const coords = [...e.points, e.points[0]].map((p) => `${Number(p[0]).toFixed(6)},${Number(p[1]).toFixed(6)},0`).join(" ");
+    const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>${name}</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${coords}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>\n`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([kml], { type: "application/vnd.google-earth.kml+xml;charset=utf-8;" }));
+    a.download = `${name.replace(/\s+/g, "_").toLowerCase()}_v75.kml`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Seçili parsel KML indirildi (${e.points.length} köşe).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
