@@ -1519,6 +1519,22 @@
     out.dataset.summary = JSON.stringify({ total, layers, pts, totalArea: Number(totalArea.toFixed(2)), totalLen: Number(totalLen.toFixed(2)) });
   }
 
+  document.getElementById("btnExportParcelNcn")?.addEventListener("click", () => {
+    const e = state.entities[state.selectedIndex];
+    if (!e || e.type !== "polyline" || !Array.isArray(e.points) || e.points.length < 3) {
+      setStatus("NCN indirmek için önce kapalı bir parsel (polyline) seçin.");
+      return;
+    }
+    const code = String(e.name || e.layer || "PARSEL").replace(/\s+/g, "_");
+    const lines = e.points.map((p, i) => `P${i + 1} ${Number(p[0]).toFixed(3)} ${Number(p[1]).toFixed(3)} 0.000 ${code}`);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8;" }));
+    a.download = `${code.toLowerCase()}_v73.ncn`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Seçili parsel NCN indirildi (${e.points.length} köşe).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
