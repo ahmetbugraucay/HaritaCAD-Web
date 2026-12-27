@@ -1489,6 +1489,35 @@
     });
   }
 
+  /* ---------------- Live Drawing Stats Card (v71.0.0) ---------------- */
+  function updateStudioStats() {
+    const out = document.getElementById("studioStatsOut");
+    if (!out) return;
+    const total = state.entities.length;
+    const layers = Object.keys(state.layers).length;
+    let pts = 0, totalLen = 0, totalArea = 0;
+    for (const e of state.entities) {
+      if (e.type === "point") pts += 1;
+      else if (e.type === "line" && Array.isArray(e.points) && e.points.length >= 2) {
+        totalLen += Math.hypot(e.points[1][0] - e.points[0][0], e.points[1][1] - e.points[0][1]);
+      } else if (e.type === "polyline" && Array.isArray(e.points) && e.points.length >= 2) {
+        const p = e.points;
+        const n = e.closed ? p.length : p.length - 1;
+        let a2 = 0;
+        for (let i = 0; i < n; i++) {
+          const p1 = p[i], p2 = p[(i + 1) % p.length];
+          totalLen += Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+          if (e.closed) a2 += p1[0] * p2[1] - p2[0] * p1[1];
+        }
+        if (e.closed && p.length >= 3) totalArea += Math.abs(a2) * 0.5;
+      }
+    }
+    out.innerHTML =
+      `Nesne: <b>${total}</b> | Katman: <b>${layers}</b> | Nokta: <b>${pts}</b><br/>` +
+      `Kapalı Alan: <b>${totalArea.toFixed(1)} m²</b> (${(totalArea / 1000).toFixed(3)} da)<br/>` +
+      `Toplam Uzunluk: <b>${totalLen.toFixed(1)} m</b>`;
+  }
+
   /* ---------------- Sample Project ---------------- */
   function loadSampleProject() {
     state.entities = [
@@ -1509,4 +1538,6 @@
   resizeCanvas();
   initQuickCalc();
   loadSampleProject();
+  updateStudioStats();
+  setInterval(updateStudioStats, 1200);
 })();
