@@ -1594,6 +1594,36 @@
     setStatus(`Seçili parsel DXF indirildi (${e.points.length} köşe).`);
   });
 
+  document.getElementById("btnExportParcelCornerCsv")?.addEventListener("click", () => {
+    const e = state.entities[state.selectedIndex];
+    if (!e || e.type !== "polyline" || !Array.isArray(e.points) || e.points.length < 3) {
+      setStatus("Köşe cetveli için önce kapalı bir parsel (polyline) seçin.");
+      return;
+    }
+    const pts = e.points;
+    let a2 = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+      a2 += p1[0] * p2[1] - p2[0] * p1[1];
+    }
+    const area = Math.abs(a2) * 0.5;
+    const lim = 0.0004 * 1000 * Math.sqrt(area) + 0.0003 * area;
+    const name = String(e.name || e.layer || "PARSEL");
+    const rows = [["Parsel", "Köşe", "Y / Doğu (m)", "X / Kuzey (m)", "Kenar (m)", "Alan (m²)", "1:1000 Tecviz (±m²)"]];
+    for (let i = 0; i < pts.length; i++) {
+      const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+      const len = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      rows.push([name, `K${i + 1}`, Number(p1[0]).toFixed(3), Number(p1[1]).toFixed(3), len.toFixed(3), area.toFixed(2), lim.toFixed(2)]);
+    }
+    const csv = "\uFEFF" + rows.map((r) => r.join(";")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = `${name.replace(/\s+/g, "_").toLowerCase()}_kose_cetveli_v77.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Köşe cetveli CSV indirildi (${pts.length} köşe).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
