@@ -1894,6 +1894,22 @@
     setStatus(`Tüm çizim KML indirildi (${marks.length} placemark).`);
   });
 
+  document.getElementById("btnExportLayersCsv")?.addEventListener("click", () => {
+    const names = Object.keys(state.layers).sort();
+    const rows = [["Katman", "Renk", "Görünürlük", "Kilit"]];
+    for (const n of names) {
+      const l = state.layers[n] || {};
+      rows.push([n, l.color || "#e2e8f0", l.visible === false ? "Gizli" : "Açık", l.locked ? "Kilitli" : "Serbest"]);
+    }
+    const csv = "\uFEFF" + rows.map((r) => r.join(";")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "haritacad_katmanlar_v86.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Katman listesi CSV indirildi (${names.length} katman).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
