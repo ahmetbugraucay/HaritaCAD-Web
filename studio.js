@@ -1754,6 +1754,53 @@
     setStatus(`Seçili parsel SVG indirildi (${pts.length} köşe).`);
   });
 
+  document.getElementById("btnExportAllSvg")?.addEventListener("click", () => {
+    if (!state.entities.length) {
+      setStatus("SVG olarak dışa aktarılacak nesne yok.");
+      return;
+    }
+    const xs = [], ys = [];
+    for (const e of state.entities) {
+      if (e.type === "circle" && e.points?.length >= 2) {
+        const [c, r] = e.points;
+        xs.push(c[0] - r, c[0] + r); ys.push(c[1] - r, c[1] + r);
+      } else {
+        for (const p of (e.points || [])) if (Array.isArray(p) && p.length >= 2) { xs.push(Number(p[0])); ys.push(Number(p[1])); }
+      }
+    }
+    const w = 960, h = 600, pad = 36;
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const sc = Math.min((w - 2 * pad) / Math.max(1e-6, maxX - minX), (h - 2 * pad) / Math.max(1e-6, maxY - minY));
+    const ox = w * 0.5 - ((minX + maxX) * 0.5) * sc;
+    const oy = h * 0.5 + ((minY + maxY) * 0.5) * sc;
+    const parts = [`<rect width="${w}" height="${h}" fill="#0b1120"/>`];
+    for (const e of state.entities) {
+      const col = (state.layers[e.layer] && state.layers[e.layer].color) || "#2dd4a8";
+      if (e.type === "polyline" && e.points?.length >= 2) {
+        const pts = e.points.map((p) => `${(ox + p[0] * sc).toFixed(1)},${(oy - p[1] * sc).toFixed(1)}`).join(" ");
+        parts.push(e.closed
+          ? `<polygon points="${pts}" fill="rgba(45,212,168,0.18)" stroke="${col}" stroke-width="2"/>`
+          : `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8"/>`);
+      } else if (e.type === "line" && e.points?.length >= 2) {
+        const [a, b] = e.points;
+        parts.push(`<line x1="${(ox + a[0] * sc).toFixed(1)}" y1="${(oy - a[1] * sc).toFixed(1)}" x2="${(ox + b[0] * sc).toFixed(1)}" y2="${(oy - b[1] * sc).toFixed(1)}" stroke="${col}" stroke-width="1.6"/>`);
+      } else if (e.type === "circle" && e.points?.length >= 2) {
+        const [c, r] = e.points;
+        parts.push(`<circle cx="${(ox + c[0] * sc).toFixed(1)}" cy="${(oy - c[1] * sc).toFixed(1)}" r="${(Math.abs(r) * sc).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6"/>`);
+      } else if (e.type === "point" && e.points?.[0]) {
+        const p = e.points[0];
+        parts.push(`<circle cx="${(ox + p[0] * sc).toFixed(1)}" cy="${(oy - p[1] * sc).toFixed(1)}" r="3.2" fill="${col}"/>`);
+      }
+    }
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${parts.join("")}</svg>\n`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8;" }));
+    a.download = "haritacad_tum_cizim_v82.svg";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Tüm çizim SVG indirildi (${state.entities.length} nesne).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
