@@ -1861,6 +1861,39 @@
     setStatus(`Tüm çizim GeoJSON indirildi (${features.length} feature).`);
   });
 
+  document.getElementById("btnExportAllKml")?.addEventListener("click", () => {
+    const marks = [];
+    for (const e of state.entities) {
+      const name = String(e.name || e.layer || e.type).replace(/[<>&]/g, "");
+      if (e.type === "point" && e.points?.[0]) {
+        const p = e.points[0];
+        marks.push(`<Placemark><name>${name}</name><Point><coordinates>${Number(p[0]).toFixed(6)},${Number(p[1]).toFixed(6)},${Number(e.z || 0).toFixed(3)}</coordinates></Point></Placemark>`);
+      } else if (e.type === "line" && e.points?.length >= 2) {
+        const c = e.points.map((p) => `${Number(p[0]).toFixed(6)},${Number(p[1]).toFixed(6)},0`).join(" ");
+        marks.push(`<Placemark><name>${name}</name><LineString><coordinates>${c}</coordinates></LineString></Placemark>`);
+      } else if (e.type === "polyline" && e.points?.length >= 2) {
+        const pts = e.closed && e.points.length >= 3 ? [...e.points, e.points[0]] : e.points;
+        const c = pts.map((p) => `${Number(p[0]).toFixed(6)},${Number(p[1]).toFixed(6)},0`).join(" ");
+        if (e.closed && e.points.length >= 3) {
+          marks.push(`<Placemark><name>${name}</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${c}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`);
+        } else {
+          marks.push(`<Placemark><name>${name}</name><LineString><coordinates>${c}</coordinates></LineString></Placemark>`);
+        }
+      }
+    }
+    if (!marks.length) {
+      setStatus("KML olarak dışa aktarılacak nesne yok.");
+      return;
+    }
+    const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>HaritaCAD v85.0.0</name>${marks.join("")}</Document></kml>\n`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([kml], { type: "application/vnd.google-earth.kml+xml;charset=utf-8;" }));
+    a.download = "haritacad_tum_cizim_v85.kml";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Tüm çizim KML indirildi (${marks.length} placemark).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
