@@ -1660,6 +1660,56 @@
     setStatus(`Tüm çizim DXF olarak indirildi (${state.entities.length} nesne).`);
   });
 
+  document.getElementById("btnExportProjectHtml")?.addEventListener("click", () => {
+    updateStudioStats();
+    const out = document.getElementById("studioStatsOut");
+    const s = out?.dataset.summary ? JSON.parse(out.dataset.summary) : { total: 0, layers: 0, pts: 0, totalArea: 0, totalLen: 0 };
+    const xs = [], ys = [];
+    for (const e of state.entities) {
+      if (e.type === "circle" && e.points?.length >= 2) {
+        const [c, r] = e.points;
+        xs.push(c[0] - r, c[0] + r); ys.push(c[1] - r, c[1] + r);
+      } else {
+        for (const p of (e.points || [])) if (Array.isArray(p) && p.length >= 2) { xs.push(Number(p[0])); ys.push(Number(p[1])); }
+      }
+    }
+    let svgBody = '<text x="20" y="40" fill="#64748b">Çizim boş</text>';
+    if (xs.length && ys.length) {
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const w = 640, h = 340, pad = 28;
+      const sc = Math.min((w - 2 * pad) / Math.max(1e-6, maxX - minX), (h - 2 * pad) / Math.max(1e-6, maxY - minY));
+      const ox = w * 0.5 - ((minX + maxX) * 0.5) * sc;
+      const oy = h * 0.5 + ((minY + maxY) * 0.5) * sc;
+      const parts = [];
+      for (const e of state.entities) {
+        const col = (state.layers[e.layer] && state.layers[e.layer].color) || "#0f766e";
+        if (e.type === "polyline" && e.points?.length >= 2) {
+          const pts = e.points.map((p) => `${(ox + p[0] * sc).toFixed(1)},${(oy - p[1] * sc).toFixed(1)}`).join(" ");
+          parts.push(e.closed
+            ? `<polygon points="${pts}" fill="rgba(45,212,168,0.22)" stroke="${col}" stroke-width="2"/>`
+            : `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8"/>`);
+        } else if (e.type === "line" && e.points?.length >= 2) {
+          const [a, b] = e.points;
+          parts.push(`<line x1="${(ox + a[0] * sc).toFixed(1)}" y1="${(oy - a[1] * sc).toFixed(1)}" x2="${(ox + b[0] * sc).toFixed(1)}" y2="${(oy - b[1] * sc).toFixed(1)}" stroke="${col}" stroke-width="1.6"/>`);
+        } else if (e.type === "circle" && e.points?.length >= 2) {
+          const [c, r] = e.points;
+          parts.push(`<circle cx="${(ox + c[0] * sc).toFixed(1)}" cy="${(oy - c[1] * sc).toFixed(1)}" r="${(Math.abs(r) * sc).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6"/>`);
+        } else if (e.type === "point" && e.points?.[0]) {
+          const p = e.points[0];
+          parts.push(`<circle cx="${(ox + p[0] * sc).toFixed(1)}" cy="${(oy - p[1] * sc).toFixed(1)}" r="3" fill="${col}"/>`);
+        }
+      }
+      svgBody = parts.join("");
+    }
+    const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"/><title>HaritaCAD v80.0.0 — Proje Özeti</title><style>body{font-family:Segoe UI,system-ui,sans-serif;background:#f8fafc;color:#0f172a;padding:24px;margin:0}header{background:#0f172a;color:#fff;padding:18px 22px;border-radius:12px;margin-bottom:18px}header h1{margin:0 0 4px;color:#34d399;font-size:20px}.kpi{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}.box{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;font-size:13px}.box b{display:block;font-size:16px;color:#0f766e}svg{width:100%;max-width:760px;background:#0b1120;border-radius:12px;display:block}</style></head><body><header><h1>HaritaCAD Online Stüdyo — Proje Özeti Raporu</h1><p>Sürüm: v80.0.0 · Tarih: ${new Date().toLocaleString("tr-TR")}</p></header><div class="kpi"><div class="box">Toplam Nesne<b>${s.total}</b></div><div class="box">Katman<b>${s.layers}</b></div><div class="box">Nokta<b>${s.pts}</b></div><div class="box">Kapalı Alan<b>${s.totalArea} m² (${(s.totalArea / 1000).toFixed(3)} da)</b></div><div class="box">Toplam Uzunluk<b>${s.totalLen} m</b></div></div><svg viewBox="0 0 640 340">${svgBody}</svg></body></html>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8;" }));
+    a.download = "haritacad_proje_ozeti_v80.html";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus("Proje özeti raporu (HTML + SVG) indirildi.");
+  });
+
   document.getElementById("btnExportAllHcad")?.addEventListener("click", () => {
     const payload = {
       format: "haritacad-project",
