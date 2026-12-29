@@ -1624,6 +1624,42 @@
     setStatus(`Köşe cetveli CSV indirildi (${pts.length} köşe).`);
   });
 
+  document.getElementById("btnExportAllDxf")?.addEventListener("click", () => {
+    if (!state.entities.length) {
+      setStatus("DXF olarak dışa aktarılacak nesne yok.");
+      return;
+    }
+    const lines = ["0", "SECTION", "2", "ENTITIES"];
+    for (const e of state.entities) {
+      const layer = String(e.layer || "0").replace(/\s+/g, "_");
+      if (e.type === "point" && e.points?.[0]) {
+        const p = e.points[0];
+        lines.push("0", "POINT", "8", layer, "10", Number(p[0]).toFixed(3), "20", Number(p[1]).toFixed(3), "30", Number(e.z || 0).toFixed(3));
+      } else if (e.type === "line" && e.points?.length >= 2) {
+        const [a, b] = e.points;
+        lines.push("0", "LINE", "8", layer, "10", Number(a[0]).toFixed(3), "20", Number(a[1]).toFixed(3), "30", "0.0", "11", Number(b[0]).toFixed(3), "21", Number(b[1]).toFixed(3), "31", "0.0");
+      } else if (e.type === "polyline" && e.points?.length >= 2) {
+        lines.push("0", "POLYLINE", "8", layer, "66", "1", "70", e.closed ? "1" : "0");
+        for (const p of e.points) lines.push("0", "VERTEX", "8", layer, "10", Number(p[0]).toFixed(3), "20", Number(p[1]).toFixed(3), "30", "0.0");
+        lines.push("0", "SEQEND");
+      } else if (e.type === "circle" && e.points?.length >= 2) {
+        const [c, r] = e.points;
+        lines.push("0", "CIRCLE", "8", layer, "10", Number(c[0]).toFixed(3), "20", Number(c[1]).toFixed(3), "30", "0.0", "40", Number(r).toFixed(3));
+      } else if (e.type === "text" && e.points?.[0]) {
+        const p = e.points[0];
+        const txt = String(e.text || e.name || "").replace(/\r?\n/g, " ");
+        lines.push("0", "TEXT", "8", layer, "10", Number(p[0]).toFixed(3), "20", Number(p[1]).toFixed(3), "30", "0.0", "40", Number(e.height || 1.6).toFixed(2), "1", txt);
+      }
+    }
+    lines.push("0", "ENDSEC", "0", "EOF");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "application/dxf;charset=utf-8;" }));
+    a.download = "haritacad_tum_cizim_v78.dxf";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Tüm çizim DXF olarak indirildi (${state.entities.length} nesne).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");

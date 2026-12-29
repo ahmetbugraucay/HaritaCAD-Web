@@ -1,6 +1,6 @@
 # HaritaCAD Web & Cloud Platform
 
-HaritaCAD masaüstü yazılımı (`v77.0.0` · **180 Python Modülü** · **Parsel Sorgu Köprüsü (9'lu Kurumsal ZIP + SHA-256 Doğrulayıcı)** · **Sistem Sağlık Denetimi (`release_audit_v70.py`)** · **5 Sekmeli Mühendislik Hesap Merkezi (`HESAP_PAKET` 5/5)** · **Online Stüdyo Köşe Cetveli CSV & NCN/GeoJSON/KML/DXF** · **Canlı Uydu/OSM/Esri Akışı** · **Grid F7**) için modern tanıtım, indirme, **30 günlük ücretsiz deneme**, **KVKK / Kullanım Koşulları**, **Beta Geri Bildirim**, kullanıcı kotası, **Online Stüdyo** (`studio.html`) ve **API anahtarsız Harita AI Proxy** altyapısı.
+HaritaCAD masaüstü yazılımı (`v78.0.0` · **180 Python Modülü** · **Parsel Sorgu Köprüsü (9'lu Kurumsal ZIP + SHA-256 Doğrulama & Geri Yükleme)** · **Sistem Sağlık Denetimi (`release_audit_v70.py`)** · **5 Sekmeli Mühendislik Hesap Merkezi (`HESAP_PAKET` 5/5)** · **Online Stüdyo Tüm Çizimi DXF İndir & Köşe Cetveli** · **Canlı Uydu/OSM/Esri Akışı** · **Grid F7**) için modern tanıtım, indirme, **30 günlük ücretsiz deneme**, **KVKK / Kullanım Koşulları**, **Beta Geri Bildirim**, kullanıcı kotası, **Online Stüdyo** (`studio.html`) ve **API anahtarsız Harita AI Proxy** altyapısı.
 
 ## Klasör Yapısı
 ```
