@@ -1726,6 +1726,34 @@
     setStatus(`Proje .HCAD indirildi (${state.entities.length} nesne).`);
   });
 
+  document.getElementById("btnExportParcelSvg")?.addEventListener("click", () => {
+    const e = state.entities[state.selectedIndex];
+    if (!e || e.type !== "polyline" || !Array.isArray(e.points) || e.points.length < 3) {
+      setStatus("SVG indirmek için önce kapalı bir parsel (polyline) seçin.");
+      return;
+    }
+    const pts = e.points;
+    const xs = pts.map((p) => Number(p[0])), ys = pts.map((p) => Number(p[1]));
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const w = 640, h = 400, pad = 40;
+    const sc = Math.min((w - 2 * pad) / Math.max(1e-6, maxX - minX), (h - 2 * pad) / Math.max(1e-6, maxY - minY));
+    const ox = w * 0.5 - ((minX + maxX) * 0.5) * sc;
+    const oy = h * 0.5 + ((minY + maxY) * 0.5) * sc;
+    const polyPts = pts.map((p) => `${(ox + p[0] * sc).toFixed(1)},${(oy - p[1] * sc).toFixed(1)}`).join(" ");
+    const labels = pts.map((p, i) => {
+      const sx = ox + p[0] * sc, sy = oy - p[1] * sc;
+      return `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4" fill="#0f172a"/><text x="${(sx + 6).toFixed(1)}" y="${(sy - 5).toFixed(1)}" font-family="Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#0f172a">K${i + 1}</text>`;
+    }).join("");
+    const name = String(e.name || e.layer || "PARSEL").replace(/\s+/g, "_").toLowerCase();
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#ffffff"/><polygon points="${polyPts}" fill="rgba(45,212,168,0.28)" stroke="#0f766e" stroke-width="2.5"/>${labels}</svg>\n`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8;" }));
+    a.download = `${name}_v81.svg`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Seçili parsel SVG indirildi (${pts.length} köşe).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
