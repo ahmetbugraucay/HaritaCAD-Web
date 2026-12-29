@@ -1830,6 +1830,37 @@
     setStatus(`Tüm çizim NCN indirildi (${lines.length} nokta).`);
   });
 
+  document.getElementById("btnExportAllGeoJson")?.addEventListener("click", () => {
+    const features = [];
+    for (const e of state.entities) {
+      const props = { layer: e.layer || "0", name: e.name || "", type: e.type };
+      if (e.type === "point" && e.points?.[0]) {
+        features.push({ type: "Feature", properties: props, geometry: { type: "Point", coordinates: [Number(e.points[0][0]), Number(e.points[0][1])] } });
+      } else if (e.type === "line" && e.points?.length >= 2) {
+        features.push({ type: "Feature", properties: props, geometry: { type: "LineString", coordinates: e.points.map((p) => [Number(p[0]), Number(p[1])]) } });
+      } else if (e.type === "polyline" && e.points?.length >= 2) {
+        const coords = e.points.map((p) => [Number(p[0]), Number(p[1])]);
+        if (e.closed && coords.length >= 3) {
+          coords.push([...coords[0]]);
+          features.push({ type: "Feature", properties: props, geometry: { type: "Polygon", coordinates: [coords] } });
+        } else {
+          features.push({ type: "Feature", properties: props, geometry: { type: "LineString", coordinates: coords } });
+        }
+      }
+    }
+    if (!features.length) {
+      setStatus("GeoJSON olarak dışa aktarılacak nesne yok.");
+      return;
+    }
+    const fc = { type: "FeatureCollection", name: "HaritaCAD_v84", features };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(fc, null, 2)], { type: "application/geo+json;charset=utf-8;" }));
+    a.download = "haritacad_tum_cizim_v84.geojson";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Tüm çizim GeoJSON indirildi (${features.length} feature).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
