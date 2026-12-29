@@ -1801,6 +1801,35 @@
     setStatus(`Tüm çizim SVG indirildi (${state.entities.length} nesne).`);
   });
 
+  document.getElementById("btnExportAllNcn")?.addEventListener("click", () => {
+    const lines = [];
+    let idx = 0;
+    for (const e of state.entities) {
+      const code = String(e.layer || "NOKTA").replace(/\s+/g, "_");
+      if (e.type === "point" && e.points?.[0]) {
+        idx += 1;
+        const p = e.points[0];
+        const name = String(e.name || `P${idx}`).replace(/\s+/g, "_");
+        lines.push(`${name} ${Number(p[0]).toFixed(3)} ${Number(p[1]).toFixed(3)} ${Number(e.z || 0).toFixed(3)} ${code}`);
+      } else if ((e.type === "polyline" || e.type === "line") && Array.isArray(e.points)) {
+        for (const p of e.points) {
+          idx += 1;
+          lines.push(`P${idx} ${Number(p[0]).toFixed(3)} ${Number(p[1]).toFixed(3)} 0.000 ${code}`);
+        }
+      }
+    }
+    if (!lines.length) {
+      setStatus("NCN olarak dışa aktarılacak nokta veya köşe yok.");
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/plain;charset=utf-8;" }));
+    a.download = "haritacad_tum_noktalar_v83.ncn";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Tüm çizim NCN indirildi (${lines.length} nokta).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
