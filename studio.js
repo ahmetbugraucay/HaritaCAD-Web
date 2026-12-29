@@ -1931,6 +1931,36 @@
     setStatus(`Katman şablonu JSON indirildi (${Object.keys(colors).length} katman).`);
   });
 
+  const layerPresetFile = document.getElementById("layerPresetFile");
+  document.getElementById("btnImportLayersJson")?.addEventListener("click", () => layerPresetFile?.click());
+  layerPresetFile?.addEventListener("change", async (ev) => {
+    const file = ev.target.files?.[0];
+    ev.target.value = "";
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const lay = data && typeof data.layers === "object" ? data.layers : data;
+      const colors = lay.colors || {};
+      const vis = lay.visibility || {};
+      const locked = lay.locked || {};
+      const keys = new Set([...Object.keys(colors), ...Object.keys(vis), ...Object.keys(locked)]);
+      if (!keys.size) throw new Error("Geçerli katman tanımı bulunamadı.");
+      recordUndo();
+      let updated = 0;
+      keys.forEach((k) => {
+        ensureLayer(k, colors[k] || "#e2e8f0");
+        if (k in colors) state.layers[k].color = String(colors[k]);
+        if (k in vis) state.layers[k].visible = Boolean(vis[k]);
+        if (k in locked) state.layers[k].locked = Boolean(locked[k]);
+        updated += 1;
+      });
+      refreshLayers(); render();
+      setStatus(`Katman şablonu uygulandı (${updated} katman) — Ctrl+Z ile geri alınabilir.`);
+    } catch (err) {
+      setStatus(`Katman şablonu hatası: ${err.message}`);
+    }
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
