@@ -1660,6 +1660,22 @@
     setStatus(`Tüm çizim DXF olarak indirildi (${state.entities.length} nesne).`);
   });
 
+  document.getElementById("btnExportAllHcad")?.addEventListener("click", () => {
+    const payload = {
+      format: "haritacad-project",
+      version: "79.0.0",
+      saved_at: new Date().toISOString(),
+      layers: state.layers,
+      entities: state.entities,
+    };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" }));
+    a.download = "haritacad_proje_v79.hcad";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Proje .HCAD indirildi (${state.entities.length} nesne).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
