@@ -1979,6 +1979,34 @@
     setStatus(`Katman lejantı HTML indirildi (${names.length} katman).`);
   });
 
+  document.getElementById("btnCopyLayersTxt")?.addEventListener("click", async () => {
+    const names = Object.keys(state.layers).sort();
+    const lines = [
+      `HaritaCAD Online Stüdyo v90.0.0 — Katman Özeti (${names.length} katman)`,
+      "Katman\tRenk\tGörünürlük\tKilit",
+      ...names.map((n) => {
+        const l = state.layers[n] || {};
+        const col = l.color || "#e2e8f0";
+        const vis = l.visible === false ? "Gizli" : "Açık";
+        const lk = l.locked ? "Kilitli" : "Serbest";
+        return `${n}\t${col}\t${vis}\t${lk}`;
+      }),
+    ];
+    const txt = lines.join("\n");
+    try {
+      await navigator.clipboard.writeText(txt);
+      setStatus(`Katman özeti panoya kopyalandı (${names.length} katman).`);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      setStatus(`Katman özeti kopyalandı (${names.length} katman).`);
+    }
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
