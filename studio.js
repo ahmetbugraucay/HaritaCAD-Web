@@ -1961,6 +1961,24 @@
     }
   });
 
+  document.getElementById("btnExportLayersHtml")?.addEventListener("click", () => {
+    const names = Object.keys(state.layers).sort();
+    const rows = names.map((n) => {
+      const l = state.layers[n] || {};
+      const col = l.color || "#e2e8f0";
+      const vis = l.visible === false ? "Gizli" : "Açık";
+      const lk = l.locked ? "Kilitli" : "Serbest";
+      return `<tr><td>${n}</td><td><span class="sw" style="background:${col};"></span>${col}</td><td>${vis}</td><td>${lk}</td></tr>`;
+    }).join("");
+    const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"/><title>HaritaCAD v89.0.0 — Katman Lejantı</title><style>body{font-family:Segoe UI,system-ui,sans-serif;background:#f8fafc;color:#0f172a;padding:24px;margin:0}header{background:#0f172a;color:#fff;padding:18px 22px;border-radius:12px;margin-bottom:18px}header h1{margin:0 0 6px;color:#34d399;font-size:20px}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #cbd5e1;font-size:13px}th,td{padding:8px 12px;border-bottom:1px solid #e2e8f0;text-align:left}th{background:#1e293b;color:#f8fafc}.sw{display:inline-block;width:14px;height:14px;border:1px solid #334155;border-radius:3px;vertical-align:middle;margin-right:8px}</style></head><body><header><h1>HaritaCAD Online Stüdyo — Katman Lejantı</h1><p>v89.0.0 · Toplam: ${names.length} katman</p></header><table><thead><tr><th>Katman Adı</th><th>Renk</th><th>Görünürlük</th><th>Kilit</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8;" }));
+    a.download = "haritacad_katman_lejanti_v89.html";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Katman lejantı HTML indirildi (${names.length} katman).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
