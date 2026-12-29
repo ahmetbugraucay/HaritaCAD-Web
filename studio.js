@@ -1910,6 +1910,27 @@
     setStatus(`Katman listesi CSV indirildi (${names.length} katman).`);
   });
 
+  document.getElementById("btnExportLayersJson")?.addEventListener("click", () => {
+    const colors = {}, visibility = {}, locked = {};
+    for (const [k, l] of Object.entries(state.layers)) {
+      colors[k] = (l && l.color) || "#e2e8f0";
+      visibility[k] = !(l && l.visible === false);
+      locked[k] = Boolean(l && l.locked);
+    }
+    const payload = {
+      format: "haritacad-layer-preset",
+      version: "87.0.0",
+      saved_at: new Date().toISOString(),
+      layers: { colors, visibility, locked },
+    };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" }));
+    a.download = "haritacad_katman_sablonu_v87.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus(`Katman şablonu JSON indirildi (${Object.keys(colors).length} katman).`);
+  });
+
   document.getElementById("btnExportStatsCsv")?.addEventListener("click", () => {
     updateStudioStats();
     const out = document.getElementById("studioStatsOut");
