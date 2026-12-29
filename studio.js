@@ -696,8 +696,10 @@
 
   function refreshLayers() {
     const el = document.getElementById("layerList");
+    const q = (document.getElementById("layerSearchInput")?.value || "").trim().toLowerCase();
     el.innerHTML = "";
     Object.keys(state.layers).forEach((name) => {
+      if (q && !name.toLowerCase().includes(q)) return;
       const l = state.layers[name];
       const row = document.createElement("div");
       row.className = "layer-row" + (state.activeLayer === name ? " active" : "");
@@ -713,6 +715,8 @@
       el.appendChild(row);
     });
   }
+
+  document.getElementById("layerSearchInput")?.addEventListener("input", refreshLayers);
 
   document.getElementById("btnAddLayer").addEventListener("click", () => {
     const inp = document.getElementById("newLayerName");
